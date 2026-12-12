@@ -5,6 +5,11 @@
   "main": "",
   "author": "",
   "license": "",
-  "dependencies": {}
+  "dependencies": {
+    "foundation": "file:../commons/foundation",
+    "connectivity": "file:../commons/connectivity",
+    "nearby": "file:../features/nearby",
+    "diagnostics": "file:../features/diagnostics",
+    "reports": "file:../features/reports"
+  }
 }
-

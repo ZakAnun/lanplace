@@ -1,35 +1,34 @@
-import { common } from '@kit.AbilityKit';
-import { PromptAction } from '@kit.ArkUI';
-import { AppleTheme } from '../shared/theme/AppleTheme';
+import {
+  InventoryViewModel,
+  defaultScanFilter,
+  ScanFilter,
+  InventoryUiPhase,
+  scanFilterIsActive,
+  isLandscapeLayout,
+  HomeInventoryPanel
+} from 'nearby';
 import { BluetoothHelper } from '../shared/platform/BluetoothHelper';
 import { PermissionHelper } from '../shared/platform/PermissionHelper';
 import { nextBluetoothPermissionStep } from '../shared/platform/PermissionPurpose';
-import { ScanUiLabels } from '../shared/platform/ScanUiLabels';
 import { PrivacyConsentHelper } from '../shared/platform/PrivacyConsentHelper';
 import { WifiNetworkHelper } from '../shared/platform/WifiNetworkHelper';
-import { isLandscapeLayout } from '../shared/layout/RadarLayoutHelper';
-import { WindowLayoutStore } from '../shared/layout/WindowLayoutStore';
-import { HomeInventoryPanel } from '../features/discovery/presentation/HomeInventoryPanel';
-import { HomeInventoryDevice } from '../features/discovery/domain/HomeInventoryDevice';
-import { BleScanCoordinator } from '../features/discovery/data/BleScanCoordinator';
-import { HomeInventoryCoordinator } from '../features/discovery/data/HomeInventoryCoordinator';
-import {
-  defaultScanFilter,
-  ScanFilter,
-  ScanFilterHolder,
-  scanFilterIsActive
-} from '../features/advert/domain/ScanFilter';
+import { AppleTheme, WindowLayoutStore } from 'foundation';
+import { common } from '@kit.AbilityKit';
+import { PromptAction } from '@kit.ArkUI';
 
-enum InventoryUiPhase {
-  Scanning,
-  Results
-}
-
-@Entry
 @Component
-struct HomeInventory {
-  @State phase: InventoryUiPhase = InventoryUiPhase.Results;
-  @State devices: HomeInventoryDevice[] = [];
+export struct HomeInventory {
+  paths: NavPathStack = new NavPathStack();
+  @Prop @Watch('visibilityChanged') active: boolean = true;
+
+  private visibilityChanged(): void {
+    if (this.active) {
+      this.resumeInventory();
+    } else {
+      this.pauseInventory();
+    }
+  }
+  @State private model: InventoryViewModel = new InventoryViewModel();
   @State radarActive: boolean = true;
   @State wifiSsid: string = '';
   @State filterUuid: string = '';
@@ -63,7 +62,6 @@ struct HomeInventory {
   aboutToAppear(): void {
     this.pageAlive = true;
     this.radarActive = true;
-    ScanUiLabels.load(this.abilityContext());
     this.restoreScanFilterFields();
     this.syncPageOrientation(this.pageAreaWidth, this.pageAreaHeight);
     this.refreshWifiSsid();
@@ -71,25 +69,22 @@ struct HomeInventory {
 
   aboutToDisappear(): void {
     this.pageAlive = false;
-    HomeInventoryCoordinator.stop(false);
+    this.model.stop();
   }
 
-  onPageHide(): void {
+  private pauseInventory(): void {
     this.radarActive = false;
-    if (HomeInventoryCoordinator.isScanning()) {
-      HomeInventoryCoordinator.stop(true);
-      this.phase = InventoryUiPhase.Results;
-    }
+    this.model.stop();
   }
 
-  onPageShow(): void {
+  private resumeInventory(): void {
     this.radarActive = true;
     this.refreshWifiSsid();
-    this.devices = HomeInventoryCoordinator.snapshotDevices();
+    this.model.refresh();
   }
 
   private restoreScanFilterFields(): void {
-    const filter: ScanFilter = ScanFilterHolder.current();
+    const filter: ScanFilter = this.model.initialize(this.abilityContext());
     this.filterUuid = filter.serviceUuid !== undefined ? filter.serviceUuid : '';
     this.filterMfg = filter.manufacturerId !== undefined ? filter.manufacturerId : '';
     this.filterConnectableOnly = filter.connectableOnly;
@@ -101,8 +96,7 @@ struct HomeInventory {
       manufacturerId: this.filterMfg,
       connectableOnly: this.filterConnectableOnly
     };
-    ScanFilterHolder.set(next);
-    this.devices = HomeInventoryCoordinator.snapshotDevices();
+    this.model.applyFilter(next);
   }
 
   private currentScanFilter(): ScanFilter {
@@ -170,25 +164,25 @@ struct HomeInventory {
   }
 
   private async startInventoryScan(): Promise<void> {
-    if (this.actionInFlight || HomeInventoryCoordinator.isScanning()) {
+    if (this.actionInFlight || this.model.phase === InventoryUiPhase.Scanning) {
       return;
     }
     this.actionInFlight = true;
     try {
       const context = this.abilityContext();
       const accepted = await PrivacyConsentHelper.isPrivacyAccepted(context);
-      if (!this.pageAlive) {
+      if (!this.pageAlive || !this.active) {
         return;
       }
       if (!accepted) {
         this.prompt().showToast({ message: $r('app.string.toast_privacy_required') });
-        this.getUIContext().getRouter().back();
+        this.paths.pop();
         return;
       }
 
-      const useMockBle = BleScanCoordinator.useMockScan();
+      const useMockBle = this.model.isDemo();
       const btGranted = await this.ensureBluetoothPermission(context);
-      if (!this.pageAlive) {
+      if (!this.pageAlive || !this.active) {
         return;
       }
 
@@ -199,7 +193,7 @@ struct HomeInventory {
       }
 
       await this.refreshWifiSsid();
-      if (!this.pageAlive) {
+      if (!this.pageAlive || !this.active) {
         return;
       }
       let enableLanScan = useMockBle ? true : WifiNetworkHelper.isWifiLinked();
@@ -208,44 +202,21 @@ struct HomeInventory {
       }
 
       if (!enableBleScan && !enableLanScan) {
-        this.phase = InventoryUiPhase.Results;
         return;
       }
 
-      if (!this.pageAlive) {
+      if (!this.pageAlive || !this.active) {
         return;
       }
-
-      this.devices = [];
-      this.phase = InventoryUiPhase.Scanning;
 
       if (useMockBle) {
         this.prompt().showToast({ message: $r('app.string.toast_mock_demo') });
       }
-
-      const started = HomeInventoryCoordinator.start(
-        context,
-        (list: HomeInventoryDevice[]) => {
-          if (!this.pageAlive) {
-            return;
-          }
-          this.devices = list.slice();
-        },
-        () => {
-          if (!this.pageAlive) {
-            return;
-          }
-          this.phase = InventoryUiPhase.Results;
-        },
-        enableBleScan,
-        enableLanScan
-      );
+      const started = this.model.start(context, enableBleScan, enableLanScan);
       if (!started) {
         this.prompt().showToast({ message: $r('app.string.toast_scan_start_failed') });
-        this.phase = InventoryUiPhase.Results;
       }
     } catch (_err) {
-      this.phase = InventoryUiPhase.Results;
       this.prompt().showToast({ message: $r('app.string.toast_action_failed') });
     } finally {
       this.actionInFlight = false;
@@ -253,8 +224,7 @@ struct HomeInventory {
   }
 
   private stopScan(): void {
-    HomeInventoryCoordinator.stop(true);
-    this.phase = InventoryUiPhase.Results;
+    this.model.stop();
   }
 
   private syncPageAreaFromChange(width: number, height: number): void {
@@ -283,12 +253,7 @@ struct HomeInventory {
     if (deviceKey.length === 0) {
       return;
     }
-    this.getUIContext().getRouter().pushUrl({
-      url: 'pages/DeviceWorkbench',
-      params: { deviceKey: deviceKey }
-    }).catch(() => {
-      this.prompt().showToast({ message: $r('app.string.toast_action_failed') });
-    });
+    this.paths.pushPathByName('workbench', deviceKey);
   }
 
   private syncPageOrientation(areaWidth: number, areaHeight: number): void {
@@ -315,7 +280,7 @@ struct HomeInventory {
       .border({ width: 1, color: AppleTheme.HAIRLINE })
       .accessibilityText($r('app.string.a11y_back'))
       .onClick(() => {
-        this.getUIContext().getRouter().back();
+        this.paths.pop();
       })
       Blank()
         .layoutWeight(1)
@@ -511,7 +476,7 @@ struct HomeInventory {
 
   @LocalBuilder
   landscapeScanAction() {
-    if (this.phase === InventoryUiPhase.Scanning) {
+    if (this.model.phase === InventoryUiPhase.Scanning) {
       this.landscapeScanStopButton()
     } else {
       this.landscapeRescanButton()
@@ -522,9 +487,9 @@ struct HomeInventory {
     Column({ space: 12 }) {
       this.pageHeader()
       HomeInventoryPanel({
-        devices: this.devices,
+        devices: this.model.devices,
         active: this.radarActive,
-        scanning: this.phase === InventoryUiPhase.Scanning,
+        scanning: this.model.phase === InventoryUiPhase.Scanning,
         isLandscapeLayout: this.pageLandscape,
         windowHeightVp: this.mainWindowHeightVp(),
         wifiSsid: this.wifiSsid,
@@ -537,7 +502,7 @@ struct HomeInventory {
         .width('100%')
 
       if (!this.pageLandscape) {
-        if (this.phase === InventoryUiPhase.Scanning) {
+        if (this.model.phase === InventoryUiPhase.Scanning) {
           this.scanStopButton()
         } else {
           this.rescanButton()

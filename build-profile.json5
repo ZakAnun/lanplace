@@ -39,6 +39,20 @@
     ]
   },
   "modules": [
+    { "name": "reports", "srcPath": "./features/reports" },
+    { "name": "diagnostics", "srcPath": "./features/diagnostics" },
+    {
+      "name": "nearby",
+      "srcPath": "./features/nearby"
+    },
+    {
+      "name": "connectivity",
+      "srcPath": "./commons/connectivity"
+    },
+    {
+      "name": "foundation",
+      "srcPath": "./commons/foundation"
+    },
     {
       "name": "entry",
       "srcPath": "./entry",

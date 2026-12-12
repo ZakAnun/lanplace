@@ -1,9 +1,8 @@
-import { AppleTheme } from '../../../shared/theme/AppleTheme';
+import { AppleTheme, WindowLayoutStore } from 'foundation';
 import {
   computePrivacyBodyScrollMaxHeightVp,
   computePrivacyDialogMaxHeightVp
 } from '../../../shared/platform/PrivacyDialogLayout';
-import { WindowLayoutStore } from '../../../shared/layout/WindowLayoutStore';
 
 @CustomDialog
 export struct PrivacyConsentDialog {

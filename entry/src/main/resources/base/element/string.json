@@ -14,7 +14,7 @@
     },
     {
       "name": "permission_bluetooth_reason",
-      "value": "用于扫描并展示周围蓝牙设备。"
+      "value": "用于扫描附近蓝牙设备、测量信号并在您主动操作时连接。"
     },
     {
       "name": "home_title",
@@ -138,7 +138,7 @@
     },
     {
       "name": "privacy_dialog_body",
-      "value": "蓝域（BlueScopes）会在您使用附近设备发现时，在本机扫描并展示周围蓝牙设备，以及您当前所连 Wi‑Fi 下通过 mDNS 主动宣告的局域网设备（如名称、IP、端口），并读取当前 Wi‑Fi 名称以便展示。仅当您主动点击连接时，本应用才会与所选蓝牙设备建立 GATT 连接；仅当您主动发起时，才会对该局域网设备做端口或 HTTP 探测。会话日志只保存在本机内存中，只有您主动导出时才会把日志文本交给系统分享。蓝牙权限用于扫描并在您主动操作时连接周围蓝牙设备；网络权限用于发现当前 Wi‑Fi 下的局域网设备以及您主动发起的探测；Wi‑Fi 信息权限用于显示当前网络名称。适用于室内、室外及任意网络环境，数据仅在本机显示、不上传。请阅读隐私政策后选择是否继续。"
+      "value": "蓝域（BlueScopes）会在您使用附近设备发现时，在本机扫描并展示周围蓝牙设备，以及您当前所连 Wi‑Fi 下通过 mDNS 主动宣告的局域网设备（如名称、IP、端口），并读取当前 Wi‑Fi 名称以便展示。仅当您主动点击连接时，本应用才会与所选蓝牙设备建立 GATT 连接；仅当您主动发起时，才会对该局域网设备做端口或 HTTP 探测。会话日志只保存在本机内存中，只有您主动导出时才会把日志文本交给系统分享。蓝牙权限用于扫描并在您主动操作时连接周围蓝牙设备；网络权限用于发现当前 Wi‑Fi 下的局域网设备以及您主动发起的探测；Wi‑Fi 信息权限用于显示当前网络名称。适用于室内、室外及任意网络环境，数据仅在本机显示、不上传。请阅读隐私政策后选择是否继续。检测报告仅在您主动保存时写入本机，可删除或预览后分享，分享不含备注。"
     },
     {
       "name": "privacy_dialog_open_policy",
@@ -527,6 +527,66 @@
     {
       "name": "a11y_lan_http_probe",
       "value": "HTTP GET 探测"
+    },
+    {
+      "name": "tools_home",
+      "value": "检测与报告"
+    },
+    {
+      "name": "tools_signal",
+      "value": "摆放位置对比"
+    },
+    {
+      "name": "tools_reports",
+      "value": "我的报告"
+    },
+    {
+      "name": "tools_ble",
+      "value": "蓝牙环境检查"
+    },
+    {
+      "name": "tools_ipp",
+      "value": "打印机发现检查"
+    },
+    {
+      "name": "tools_save_error",
+      "value": "保存失败，请重试"
+    },
+    {
+      "name": "tools_ble_detail",
+      "value": "检查权限、蓝牙开关与广播发现"
+    },
+    {
+      "name": "tools_ipp_detail",
+      "value": "确认 Wi-Fi 连接与 IPP 服务"
+    },
+    {
+      "name": "tools_signal_link",
+      "value": "对比两个摆放位置"
+    },
+    {
+      "name": "tools_signal_detail",
+      "value": "选择同一配件，分两次测量信号"
+    },
+    {
+      "name": "tools_history_detail",
+      "value": "查看本机记录，复查并比较变化"
+    },
+    {
+      "name": "tools_no_wifi",
+      "value": "未连接 Wi-Fi，请连接打印机所在的网络再检查。"
+    },
+    {
+      "name": "tools_denied",
+      "value": "蓝牙未授权。请在系统设置中为蓝域允许蓝牙权限后重试。"
+    },
+    {
+      "name": "tools_off",
+      "value": "蓝牙未开启，请开启后重试。"
+    },
+    {
+      "name": "tools_stale",
+      "value": "设备已失效，请重新选择。"
     }
   ]
 }

@@ -1,21 +1,26 @@
-import { common, Want } from '@kit.AbilityKit';
-import { PromptAction } from '@kit.ArkUI';
-import { AppleTheme } from '../shared/theme/AppleTheme';
+import { DeviceTools, ToolRoute } from './DeviceTools';
+import { HomeInventory } from './HomeInventory';
+import { DeviceWorkbench } from './DeviceWorkbench';
 import { privacyPolicyUrlForLanguage } from '../shared/platform/Constants';
 import { PrivacyConsentHelper } from '../shared/platform/PrivacyConsentHelper';
-import { BleDiscoveryRadar } from '../features/discovery/presentation/BleDiscoveryRadar';
-import { PrivacyConsentDialog } from '../features/discovery/presentation/PrivacyConsentDialog';
 import {
+  BleDiscoveryRadar,
   computeRadarCanvasSize,
   isLandscapeLayout,
   LANDSCAPE_RIGHT_RAIL_WIDTH,
   radarZoneWidth
-} from '../shared/layout/RadarLayoutHelper';
-import { WindowLayoutStore } from '../shared/layout/WindowLayoutStore';
+} from 'nearby';
+import { PrivacyConsentDialog } from '../features/discovery/presentation/PrivacyConsentDialog';
+import { AppleTheme, WindowLayoutStore } from 'foundation';
+import { common, Want } from '@kit.AbilityKit';
+import { PromptAction } from '@kit.ArkUI';
 
 @Entry
 @Component
 struct Home {
+  @State foreground: boolean = true;
+  private paths: NavPathStack = new NavPathStack();
+  @State inventoryVisible: boolean = false;
   @State radarActive: boolean = true;
   @State idleRadarSelectionId: string = '';
   @State idleRadarCanvasSize: number = 280;
@@ -70,8 +75,14 @@ struct Home {
     this.refreshIdleRadarSize();
   }
 
+  onPageHide(): void {
+    this.foreground = false;
+    this.radarActive = false;
+  }
+
   onPageShow(): void {
-    this.radarActive = true;
+    this.foreground = true;
+    this.radarActive = this.paths.size() === 0;
     this.syncPageOrientation(this.pageAreaWidth, this.pageAreaHeight);
     this.refreshIdleRadarSize();
   }
@@ -87,7 +98,7 @@ struct Home {
     });
   }
 
-  private async onPrimaryAction(): Promise<void> {
+  private async onPrimaryAction(tools: boolean = false): Promise<void> {
     if (this.actionInFlight) {
       return;
     }
@@ -98,7 +109,12 @@ struct Home {
         this.privacyDialogController?.open();
         return;
       }
-      this.openHomeInventory();
+      if (tools) {
+        const menu: ToolRoute = { kind: 'menu' };
+        this.paths.pushPathByName('tools', menu);
+      } else {
+        this.openHomeInventory();
+      }
     } catch (_err) {
       this.prompt().showToast({ message: $r('app.string.toast_action_failed') });
     } finally {
@@ -174,9 +190,51 @@ struct Home {
   }
 
   private openHomeInventory(): void {
-    this.getUIContext().getRouter().pushUrl({ url: 'pages/HomeInventory' }).catch(() => {
-      this.prompt().showToast({ message: $r('app.string.toast_open_inventory_failed') });
-    });
+    this.paths.pushPathByName('inventory', null);
+  }
+
+  private toolTitle(target: ToolRoute): string {
+    switch (target.kind) {
+      case 'signal': return this.label($r('app.string.tools_signal'));
+      case 'reports': return this.label($r('app.string.tools_reports'));
+      case 'ble': return this.label($r('app.string.tools_ble'));
+      case 'ipp': return this.label($r('app.string.tools_ipp'));
+      default: return this.label($r('app.string.tools_home'));
+    }
+  }
+
+  @Builder
+  toolsButton() {
+    Button(this.label($r('app.string.tools_home')))
+      .height(44)
+      .fontColor(AppleTheme.PRIMARY)
+      .backgroundColor(AppleTheme.ROW_SELECTED)
+      .onClick(() => { this.onPrimaryAction(true); })
+  }
+
+  @Builder
+  destination(name: string, param: Object) {
+    NavDestination() {
+      if (name === 'tools') {
+        DeviceTools({ paths: this.paths, route: param as ToolRoute, active: this.foreground })
+      } else if (name === 'inventory') {
+        HomeInventory({ paths: this.paths, active: this.inventoryVisible && this.foreground })
+      } else if (name === 'workbench') {
+        DeviceWorkbench({ paths: this.paths, target: param as string })
+      }
+    }
+    .title(name === 'tools' ? this.toolTitle(param as ToolRoute) : '')
+    .hideTitleBar(name !== 'tools')
+    .onShown(() => {
+      this.radarActive = false;
+      this.inventoryVisible = name === 'inventory';
+    })
+    .onHidden(() => {
+      if (name === 'inventory') {
+        this.inventoryVisible = false;
+      }
+      this.radarActive = this.paths.size() === 0;
+    })
   }
 
   @Builder
@@ -264,6 +322,7 @@ struct Home {
   idleLandscapeRail() {
     Column({ space: 8 }) {
       this.idleLandscapePrimaryButton()
+      this.toolsButton()
       Text($r('app.string.home_idle_caption'))
         .fontSize(AppleTheme.FONT_CAPTION)
         .fontColor(AppleTheme.INK_MUTED)
@@ -300,6 +359,7 @@ struct Home {
     Column({ space: 20 }) {
       this.idleRadarBlock()
       this.idlePortraitHeadline()
+      this.toolsButton()
       Row() {
         this.idlePrimaryButton()
       }
@@ -351,7 +411,9 @@ struct Home {
         .width('100%')
         .height('100%')
       } else {
-        this.idlePortraitBody()
+        Scroll() {
+          this.idlePortraitBody()
+        }.width('100%').layoutWeight(1)
       }
     }
     .layoutWeight(1)
@@ -365,14 +427,27 @@ struct Home {
     .backgroundColor(AppleTheme.CANVAS)
   }
 
-  build() {
-    Column() {
-      this.idleView()
+  private label(resource: Resource): string {
+    try {
+      return this.getUIContext().getHostContext()?.resourceManager.getStringSync(resource.id) ?? '';
+    } catch (_) {
+      return '';
     }
+  }
+
+  build() {
+    Navigation(this.paths) {
+      Column() {
+        this.idleView()
+      }
+      .width('100%')
+      .height('100%')
+    }
+    .mode(NavigationMode.Stack)
+    .hideTitleBar(true)
+    .navDestination(this.destination)
     .width('100%')
     .height('100%')
-    .justifyContent(FlexAlign.Center)
-    .alignItems(HorizontalAlign.Center)
     .backgroundColor(AppleTheme.CANVAS)
     .expandSafeArea([SafeAreaType.SYSTEM], [SafeAreaEdge.TOP, SafeAreaEdge.BOTTOM])
     .onAreaChange((_old, area) => {

@@ -1,21 +1,22 @@
+import { DeviceCheckSource } from './DeviceCheckSource';
+import { InMemoryLogStore, HomeInventoryCoordinator } from 'nearby';
+import {
+  ScanSession,
+  DefaultGattFacade,
+  HarmonyBleGattClient,
+  GattFacade,
+  DefaultLanProbe,
+  LanProbeFacade,
+  LogEventBus,
+  AdvertHistoryStore,
+  AdvertHistory
+} from 'connectivity';
+import { AppleTheme, WindowLayoutStore } from 'foundation';
 import { AbilityConstant, ConfigurationConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { window } from '@kit.ArkUI';
-import { AppleTheme } from '../shared/theme/AppleTheme';
-import { WindowLayoutStore } from '../shared/layout/WindowLayoutStore';
-import { AdvertHistoryStore } from '../features/advert/data/AdvertHistoryStore';
-import { AdvertHistory } from '../features/advert/domain/AdvertHistory';
-import { HomeInventoryCoordinator } from '../features/discovery/data/HomeInventoryCoordinator';
-import { DefaultGattFacade } from '../features/gatt/data/DefaultGattFacade';
-import { HarmonyBleGattClient } from '../features/gatt/data/HarmonyBleGattClient';
-import { GattFacade } from '../features/gatt/domain/GattFacade';
-import { DefaultLanProbe } from '../features/lan/data/DefaultLanProbe';
-import { LanProbeFacade } from '../features/lan/domain/LanProbeFacade';
-import { InMemoryLogStore } from '../features/session-log/data/InMemoryLogStore';
-import { LogEventBus } from '../features/session-log/domain/LogEventBus';
 
 const DOMAIN = 0x0000;
-const WINDOW_BG: string = '#FF' + AppleTheme.CANVAS.slice(1);
 
 export default class EntryAbility extends UIAbility {
   private mainWindow: window.Window | null = null;
@@ -24,6 +25,7 @@ export default class EntryAbility extends UIAbility {
   };
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
+    HomeInventoryCoordinator.installSession(new ScanSession());
     LogEventBus.bindStore(new InMemoryLogStore());
     AdvertHistory.bindStore(new AdvertHistoryStore());
     GattFacade.bindFacade(new DefaultGattFacade(new HarmonyBleGattClient()));
@@ -32,18 +34,28 @@ export default class EntryAbility extends UIAbility {
   }
 
   onDestroy(): void {
+    DeviceCheckSource.stopForBackground();
+    HomeInventoryCoordinator.stop(false);
+    for (const id of GattFacade.connectedDeviceIds()) {
+      GattFacade.disconnect(id).catch(() => {
+        hilog.warn(DOMAIN, 'BlueScopes', 'GATT disconnect failed during teardown');
+      });
+    }
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onDestroy');
   }
 
   private bindMainWindow(mainWindow: window.Window): void {
     this.mainWindow = mainWindow;
     try {
-      mainWindow.setWindowBackgroundColor(WINDOW_BG);
       mainWindow.setWindowSystemBarProperties({
         statusBarContentColor: AppleTheme.INK,
         navigationBarContentColor: AppleTheme.INK
+      }).catch(() => {
+        hilog.warn(DOMAIN, 'BlueScopes', 'Cannot update system bar colors');
       });
-      mainWindow.setPreferredOrientation(window.Orientation.AUTO_ROTATION_RESTRICTED);
+      mainWindow.setPreferredOrientation(window.Orientation.AUTO_ROTATION_RESTRICTED).catch(() => {
+        hilog.warn(DOMAIN, 'BlueScopes', 'Cannot update preferred orientation');
+      });
     } catch (err) {
       hilog.error(DOMAIN, 'testTag', 'Failed to set window chrome. Cause: %{public}s', JSON.stringify(err));
     }
@@ -109,6 +121,7 @@ export default class EntryAbility extends UIAbility {
   }
 
   onBackground(): void {
+    DeviceCheckSource.stopForBackground();
     HomeInventoryCoordinator.stopForBackground();
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
   }

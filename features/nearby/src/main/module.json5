@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "nearby",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

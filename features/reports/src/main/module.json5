@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "reports",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

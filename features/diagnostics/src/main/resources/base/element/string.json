@@ -1,0 +1,120 @@
+{
+  "string": [
+    {
+      "name": "diagnostics_interrupted",
+      "value": "已中断，请重新检查当前步骤。"
+    },
+    {
+      "name": "diagnostics_prepare",
+      "value": "正在检查使用条件…"
+    },
+    {
+      "name": "diagnostics_failed",
+      "value": "发现服务未能启动，请结束其他扫描后重试。"
+    },
+    {
+      "name": "diagnostics_measuring",
+      "value": "保持手机朝向不变，静置采样 20 秒…"
+    },
+    {
+      "name": "diagnostics_waiting",
+      "value": "正在检查，约需 10 秒…"
+    },
+    {
+      "name": "diagnostics_move_b",
+      "value": "。请移到位置 B。"
+    },
+    {
+      "name": "diagnostics_insufficient",
+      "value": "。不足 5 个样本，请重新测量。"
+    },
+    {
+      "name": "diagnostics_wifi",
+      "value": "Wi-Fi 已连接，IPP 发现已启动。"
+    },
+    {
+      "name": "diagnostics_resolved",
+      "value": "已解析 "
+    },
+    {
+      "name": "diagnostics_addresses",
+      "value": " 个服务地址，打印能力未验证。"
+    },
+    {
+      "name": "diagnostics_no_ipp",
+      "value": "本轮未解析到打印服务。请唤醒打印机，确认同一网络且已开启 IPP。"
+    },
+    {
+      "name": "diagnostics_enabled",
+      "value": "蓝牙已授权并开启，扫描已启动。"
+    },
+    {
+      "name": "diagnostics_found",
+      "value": "本轮发现 "
+    },
+    {
+      "name": "diagnostics_broadcasts",
+      "value": " 个广播设备。"
+    },
+    {
+      "name": "diagnostics_none",
+      "value": "本轮未发现广播，请靠近设备并确认其正在广播。"
+    },
+    {
+      "name": "diagnostics_incomplete",
+      "value": "检查未完成。请确认权限和设备状态后重试。"
+    },
+    {
+      "name": "diagnostics_signal_hint",
+      "value": "固定配件，在两个位置分别测量手机接收的信号。结果不能代表距离或网关表现。"
+    },
+    {
+      "name": "diagnostics_ipp_hint",
+      "value": "检查 Wi-Fi 和同一网络中主动宣告的 IPP 打印服务。"
+    },
+    {
+      "name": "diagnostics_ble_hint",
+      "value": "检查蓝牙权限、开关和附近广播。"
+    },
+    {
+      "name": "diagnostics_stop",
+      "value": "停止"
+    },
+    {
+      "name": "diagnostics_start",
+      "value": "开始检查"
+    },
+    {
+      "name": "diagnostics_search",
+      "value": "搜索蓝牙配件"
+    },
+    {
+      "name": "diagnostics_b",
+      "value": "测量位置 B"
+    },
+    {
+      "name": "diagnostics_a",
+      "value": "测量位置 A"
+    },
+    {
+      "name": "diagnostics_reset",
+      "value": "重新选择配件"
+    },
+    {
+      "name": "diagnostics_note",
+      "value": "可选备注，仅保存在本机"
+    },
+    {
+      "name": "diagnostics_save",
+      "value": "保存报告"
+    },
+    {
+      "name": "diagnostics_selected",
+      "value": "已选 "
+    },
+    {
+      "name": "diagnostics_move_a",
+      "value": "，请移到位置 A。"
+    }
+  ]
+}

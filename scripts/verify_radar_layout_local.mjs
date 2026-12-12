@@ -4,6 +4,10 @@
  * 与 entry/src/test/RadarLayoutHelper.test.ets 断言一致。
  */
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { checkGraph } from './check-har-boundaries.mjs';
+import { fileURLToPath } from 'node:url';
+const violations = checkGraph(fileURLToPath(new URL('../', import.meta.url)));
+if (violations.length) throw new Error(JSON.stringify(violations, null, 2));
 const MIN_RADAR = 200;
 const MAX_RADAR = 420;
 const LANDSCAPE_RIGHT_RAIL_WIDTH = 176;
@@ -130,6 +134,10 @@ const inventorySource = readFileSync(
   new URL('../entry/src/main/ets/pages/HomeInventory.ets', import.meta.url),
   'utf8'
 );
+const inventoryModel = readFileSync(
+  new URL('../features/nearby/src/main/ets/features/discovery/presentation/InventoryViewModel.ets', import.meta.url),
+  'utf8'
+);
 const portraitStop = inventorySource.slice(
   inventorySource.indexOf('scanStopButton()'),
   inventorySource.indexOf('rescanButton()')
@@ -138,25 +146,25 @@ const portraitStop = inventorySource.slice(
 ok(
   'landscape scan action reads phase',
   inventorySource.includes('landscapeScanAction() {') &&
-    inventorySource.includes('this.phase === InventoryUiPhase.Scanning') &&
+    inventorySource.includes('this.model.phase === InventoryUiPhase.Scanning') &&
     !inventorySource.includes('? this.landscapeScanStopButton : this.landscapeRescanButton')
 );
 ok('portrait stop button hugs text', !portraitStop.includes(".width('100%')"));
 
 const layoutSource = readFileSync(
-  new URL('../entry/src/main/ets/common/RadarDeviceLayout.ets', import.meta.url),
+  new URL('../features/nearby/src/main/ets/shared/layout/RadarDeviceLayout.ets', import.meta.url),
   'utf8'
 );
 ok('stable sphere helper exists', layoutSource.includes('deviceSpherePointForStableKey'));
 
 const cameraSource = readFileSync(
-  new URL('../entry/src/main/ets/common/SphereCameraMath.ets', import.meta.url),
+  new URL('../features/nearby/src/main/ets/shared/layout/SphereCameraMath.ets', import.meta.url),
   'utf8'
 );
 ok('sphere facing helpers exist', cameraSource.includes('sphereFacing') && cameraSource.includes('pointFacingScale'));
 
 const radarSource = readFileSync(
-  new URL('../entry/src/main/ets/components/InventoryDiscoveryRadar.ets', import.meta.url),
+  new URL('../features/nearby/src/main/ets/features/discovery/presentation/InventoryDiscoveryRadar.ets', import.meta.url),
   'utf8'
 );
 ok('canvas fallback skips hub links', !radarSource.includes('this.drawHubLinks('));
@@ -199,7 +207,7 @@ ok(
 );
 ok(
   'real-scan synthetic feed exists',
-  readFileSync(new URL('../entry/src/main/ets/common/InventoryDeviceMerge.ets', import.meta.url), 'utf8')
+  readFileSync(new URL('../features/nearby/src/main/ets/features/discovery/domain/InventoryDeviceMerge.ets', import.meta.url), 'utf8')
     .includes('syntheticInventoryFeed')
 );
 ok(
@@ -282,7 +290,7 @@ ok(
 );
 ok(
   'privacy consent lists bluetooth purpose',
-  stringValue(strings, 'privacy_dialog_body').includes('蓝牙权限用于扫描并展示周围蓝牙设备')
+  stringValue(strings, 'privacy_dialog_body').includes('蓝牙权限用于扫描并在您主动操作时连接周围蓝牙设备')
 );
 ok(
   'en_US bluetooth reason tells purpose',
@@ -365,9 +373,9 @@ ok(
 );
 ok(
   'mock scan still requests bluetooth permission',
-  inventorySource.includes('const useMockBle = BleScanCoordinator.useMockScan()') &&
+  inventorySource.includes('const useMockBle = this.model.isDemo()') &&
     inventorySource.includes('const btGranted = await this.ensureBluetoothPermission') &&
-    permAskAt > inventorySource.indexOf('const useMockBle = BleScanCoordinator.useMockScan()')
+    permAskAt > inventorySource.indexOf('const useMockBle = this.model.isDemo()')
 );
 const appearBlock = inventorySource.slice(
   inventorySource.indexOf('aboutToAppear()'),
@@ -375,7 +383,7 @@ const appearBlock = inventorySource.slice(
 );
 ok(
   'inventory does not auto-ask bluetooth on appear',
-  appearBlock.includes('ScanUiLabels.load') &&
+  appearBlock.includes('this.restoreScanFilterFields()') && inventorySource.includes('this.model.initialize(') &&
     !appearBlock.includes('startInventoryScan') &&
     !appearBlock.includes('ensureBluetoothPermission')
 );
@@ -385,7 +393,7 @@ ok(
 );
 
 const purposeSource = readFileSync(
-  new URL('../entry/src/main/ets/common/PermissionPurpose.ets', import.meta.url),
+  new URL('../entry/src/main/ets/shared/platform/PermissionPurpose.ets', import.meta.url),
   'utf8'
 );
 ok(
@@ -397,18 +405,18 @@ ok(
 );
 
 const pickerSource = readFileSync(
-  new URL('../entry/src/main/ets/components/InventoryDevicePickerSheet.ets', import.meta.url),
+  new URL('../features/nearby/src/main/ets/features/discovery/presentation/InventoryDevicePickerSheet.ets', import.meta.url),
   'utf8'
 );
 const mdnsSource = readFileSync(
-  new URL('../entry/src/main/ets/service/MdnsScanService.ets', import.meta.url),
+  new URL('../commons/connectivity/src/main/ets/features/discovery/data/MdnsScanService.ets', import.meta.url),
   'utf8'
 );
 const coordinatorSource = readFileSync(
-  new URL('../entry/src/main/ets/service/HomeInventoryCoordinator.ets', import.meta.url),
+  new URL('../features/nearby/src/main/ets/features/discovery/data/HomeInventoryCoordinator.ets', import.meta.url),
   'utf8'
 );
-ok('inventory loads scan labels', inventorySource.includes('ScanUiLabels.load('));
+ok('inventory loads scan labels', inventoryModel.includes('ScanUiLabels.load(') && inventoryModel.includes('BleScanCoordinator.useMockScan()'));
 ok('picker a11y uses locale template', pickerSource.includes('ScanUiLabels.pickerA11y'));
 ok('mdns unknown name uses locale label', mdnsSource.includes('ScanUiLabels.unknownDevice'));
 ok(
@@ -435,9 +443,10 @@ function listEts(relDir) {
 
 const uiEts = [
   ...listEts('entry/src/main/ets/pages'),
-  ...listEts('entry/src/main/ets/components'),
-  'entry/src/main/ets/service/HomeInventoryCoordinator.ets',
-  'entry/src/main/ets/common/BleAdvertParser.ets'
+  ...listEts('entry/src/main/ets/features/discovery/presentation'),
+  ...listEts('features/nearby/src/main/ets/features/discovery/presentation'),
+  'features/nearby/src/main/ets/features/discovery/data/HomeInventoryCoordinator.ets',
+  'commons/connectivity/src/main/ets/shared/ble/BleAdvertParser.ets'
 ];
 const cjkHits = [];
 for (const rel of uiEts) {
@@ -453,7 +462,7 @@ if (cjkHits.length > 0) {
 }
 
 const privacyDialogSource = readFileSync(
-  new URL('../entry/src/main/ets/components/PrivacyConsentDialog.ets', import.meta.url),
+  new URL('../entry/src/main/ets/features/discovery/presentation/PrivacyConsentDialog.ets', import.meta.url),
   'utf8'
 );
 ok(

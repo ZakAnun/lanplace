@@ -1,0 +1,120 @@
+{
+  "string": [
+    {
+      "name": "diagnostics_interrupted",
+      "value": "Interrupted. Repeat the current step."
+    },
+    {
+      "name": "diagnostics_prepare",
+      "value": "Checking requirements…"
+    },
+    {
+      "name": "diagnostics_failed",
+      "value": "Discovery could not start. Stop other scans and retry."
+    },
+    {
+      "name": "diagnostics_measuring",
+      "value": "Keep the phone still in the same orientation for 20 seconds…"
+    },
+    {
+      "name": "diagnostics_waiting",
+      "value": "Checking for 10 seconds…"
+    },
+    {
+      "name": "diagnostics_move_b",
+      "value": ". Move to position B."
+    },
+    {
+      "name": "diagnostics_insufficient",
+      "value": ". Fewer than 5 samples. Try again."
+    },
+    {
+      "name": "diagnostics_wifi",
+      "value": "Wi-Fi connected. IPP discovery started. "
+    },
+    {
+      "name": "diagnostics_resolved",
+      "value": "Resolved "
+    },
+    {
+      "name": "diagnostics_addresses",
+      "value": " service addresses. Printing was not tested."
+    },
+    {
+      "name": "diagnostics_no_ipp",
+      "value": "No printing service resolved. Wake the printer and verify the network and IPP settings."
+    },
+    {
+      "name": "diagnostics_enabled",
+      "value": "Bluetooth authorized and on. Scan started. "
+    },
+    {
+      "name": "diagnostics_found",
+      "value": "Found "
+    },
+    {
+      "name": "diagnostics_broadcasts",
+      "value": " advertising devices."
+    },
+    {
+      "name": "diagnostics_none",
+      "value": "No advertisements found. Move closer and check that the accessory is advertising."
+    },
+    {
+      "name": "diagnostics_incomplete",
+      "value": "Check incomplete. Verify permissions and device status."
+    },
+    {
+      "name": "diagnostics_signal_hint",
+      "value": "Keep the accessory fixed. Compare reception on this phone at two positions. Results do not measure distance or gateway performance."
+    },
+    {
+      "name": "diagnostics_ipp_hint",
+      "value": "Check Wi-Fi and advertised IPP services on this network."
+    },
+    {
+      "name": "diagnostics_ble_hint",
+      "value": "Check permission, Bluetooth status and advertisements."
+    },
+    {
+      "name": "diagnostics_stop",
+      "value": "Stop"
+    },
+    {
+      "name": "diagnostics_start",
+      "value": "Start check"
+    },
+    {
+      "name": "diagnostics_search",
+      "value": "Find accessories"
+    },
+    {
+      "name": "diagnostics_b",
+      "value": "Measure B"
+    },
+    {
+      "name": "diagnostics_a",
+      "value": "Measure A"
+    },
+    {
+      "name": "diagnostics_reset",
+      "value": "Choose another accessory"
+    },
+    {
+      "name": "diagnostics_note",
+      "value": "Optional private note"
+    },
+    {
+      "name": "diagnostics_save",
+      "value": "Save report"
+    },
+    {
+      "name": "diagnostics_selected",
+      "value": "Selected "
+    },
+    {
+      "name": "diagnostics_move_a",
+      "value": ". Move to position A."
+    }
+  ]
+}

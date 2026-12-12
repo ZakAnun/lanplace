@@ -1,0 +1,9 @@
+{
+  "name": "nearby",
+  "version": "1.0.0",
+  "main": "Index.ets",
+  "dependencies": {
+    "connectivity": "file:../../commons/connectivity",
+    "foundation": "file:../../commons/foundation"
+  }
+}

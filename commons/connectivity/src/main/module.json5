@@ -1,0 +1,9 @@
+{
+  "module": {
+    "name": "connectivity",
+    "type": "har",
+    "deviceTypes": [
+      "phone"
+    ]
+  }
+}

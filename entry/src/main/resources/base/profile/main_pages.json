@@ -1,7 +1,3 @@
 {
-  "src": [
-    "pages/Home",
-    "pages/HomeInventory",
-    "pages/DeviceWorkbench"
-  ]
+  "src": ["pages/Home"]
 }

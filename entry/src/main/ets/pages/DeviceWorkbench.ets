@@ -1,15 +1,14 @@
-import { DeviceWorkbenchParams } from '../features/discovery/domain/DeviceWorkbenchParams';
-import { HomeInventoryCoordinator } from '../features/discovery/data/HomeInventoryCoordinator';
 import {
-  HomeInventoryDevice,
-  InventoryDeviceKind
-} from '../features/discovery/domain/HomeInventoryDevice';
-import { WorkbenchTabId } from '../features/workbench/domain/WorkbenchTabPolicy';
-import { WorkbenchShell } from '../features/workbench/presentation/WorkbenchShell';
+  InventoryDeviceKind,
+  WorkbenchTabId,
+  InventoryViewModel,
+  WorkbenchShell
+} from 'nearby';
 
-@Entry
 @Component
-struct DeviceWorkbench {
+export struct DeviceWorkbench {
+  paths: NavPathStack = new NavPathStack();
+  target: string = '';
   @State deviceKey: string = '';
   @State kind: InventoryDeviceKind = InventoryDeviceKind.Ble;
   @State displayName: string = '';
@@ -18,42 +17,28 @@ struct DeviceWorkbench {
   @State initialTab: WorkbenchTabId = WorkbenchTabId.Overview;
 
   aboutToAppear(): void {
-    const params = this.getUIContext().getRouter().getParams() as DeviceWorkbenchParams;
-    if (params === undefined) {
-      return;
-    }
-    if (params.deviceKey.length > 0) {
-      this.deviceKey = params.deviceKey;
-    }
-    if (params.initialTab !== undefined) {
-      this.initialTab = params.initialTab;
-    }
+    this.deviceKey = this.target;
     this.resolveDeviceMeta();
   }
 
   private resolveDeviceMeta(): void {
-    const snapshot: HomeInventoryDevice[] = HomeInventoryCoordinator.snapshotDevices();
-    for (let i = 0; i < snapshot.length; i++) {
-      if (snapshot[i].deviceKey === this.deviceKey) {
-        this.kind = snapshot[i].kind;
-        this.displayName = snapshot[i].displayName;
-        this.detailLine = snapshot[i].detailLine;
-        this.extraLine = snapshot[i].extraLine;
-        return;
-      }
+    const item = InventoryViewModel.find(this.deviceKey);
+    if (!item) {
+      this.deviceKey = '';
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.tools_stale') });
+      this.paths.pop();
+      return;
     }
-    this.detailLine = '';
-    this.extraLine = '';
-    if (this.deviceKey.indexOf('lan:') === 0) {
-      this.kind = InventoryDeviceKind.Lan;
-    } else {
-      this.kind = InventoryDeviceKind.Ble;
-    }
+    this.kind = item.kind;
+    this.displayName = item.displayName;
+    this.detailLine = item.detailLine;
+    this.extraLine = item.extraLine;
   }
 
   build() {
     Column() {
       WorkbenchShell({
+        onBack: () => { this.paths.pop(); },
         deviceKey: this.deviceKey,
         kind: this.kind,
         displayName: this.displayName,

@@ -1,0 +1,316 @@
+{
+  "string": [
+    {
+      "name": "nearby_scanning_hint",
+      "value": "正在搜索周围设备…"
+    },
+    {
+      "name": "nearby_browse_device_count",
+      "value": "周围 %1$d 台设备"
+    },
+    {
+      "name": "nearby_empty_list",
+      "value": "暂未发现设备，请稍候或移近目标设备"
+    },
+    {
+      "name": "nearby_radar_tap_hint",
+      "value": "点击光点查看设备信息"
+    },
+    {
+      "name": "nearby_a11y_back",
+      "value": "返回"
+    },
+    {
+      "name": "nearby_inventory_scope_hint",
+      "value": "周围蓝牙 + 当前所连 Wi‑Fi 下可发现设备"
+    },
+    {
+      "name": "nearby_inventory_scanning_hint",
+      "value": "正在搜索周围蓝牙与局域网设备…"
+    },
+    {
+      "name": "nearby_inventory_device_count",
+      "value": "已发现 %1$d 台设备"
+    },
+    {
+      "name": "nearby_inventory_empty",
+      "value": "暂未发现设备，请移近蓝牙设备；连接 Wi‑Fi 可发现同网段局域网设备"
+    },
+    {
+      "name": "nearby_inventory_wifi_ssid",
+      "value": "当前 Wi‑Fi：%1$s"
+    },
+    {
+      "name": "nearby_inventory_legend_ble",
+      "value": "蓝牙"
+    },
+    {
+      "name": "nearby_inventory_legend_lan",
+      "value": "局域网"
+    },
+    {
+      "name": "nearby_inventory_rssi_line",
+      "value": "信号强度 %1$d dBm"
+    },
+    {
+      "name": "nearby_toast_action_failed",
+      "value": "操作失败，请重试"
+    },
+    {
+      "name": "nearby_inventory_picker_sheet_title",
+      "value": "选择设备"
+    },
+    {
+      "name": "nearby_btn_close_sheet",
+      "value": "关闭"
+    },
+    {
+      "name": "nearby_inventory_picker_show",
+      "value": "从列表选择设备"
+    },
+    {
+      "name": "nearby_inventory_a11y_picker_show",
+      "value": "从列表选择设备，打开设备选择面板"
+    },
+    {
+      "name": "nearby_inventory_kind_lan",
+      "value": "LAN"
+    },
+    {
+      "name": "nearby_inventory_kind_ble",
+      "value": "BT"
+    },
+    {
+      "name": "nearby_inventory_picker_empty",
+      "value": "暂无可用设备"
+    },
+    {
+      "name": "nearby_adv_connectable",
+      "value": "可连接"
+    },
+    {
+      "name": "nearby_adv_broadcast_only",
+      "value": "仅广播"
+    },
+    {
+      "name": "nearby_workbench_title",
+      "value": "设备工作台"
+    },
+    {
+      "name": "nearby_workbench_placeholder_body",
+      "value": "工作台内容将在此展示（概览 / 广播 / GATT / 网络 / 日志）。"
+    },
+    {
+      "name": "nearby_workbench_tab_overview",
+      "value": "概览"
+    },
+    {
+      "name": "nearby_workbench_tab_advert",
+      "value": "广播"
+    },
+    {
+      "name": "nearby_workbench_tab_gatt",
+      "value": "GATT"
+    },
+    {
+      "name": "nearby_workbench_tab_lan",
+      "value": "网络"
+    },
+    {
+      "name": "nearby_workbench_tab_log",
+      "value": "日志"
+    },
+    {
+      "name": "nearby_workbench_btn_connect",
+      "value": "连接"
+    },
+    {
+      "name": "nearby_workbench_btn_disconnect",
+      "value": "断开"
+    },
+    {
+      "name": "nearby_workbench_btn_open_gatt",
+      "value": "打开 GATT 调试"
+    },
+    {
+      "name": "nearby_workbench_status_disconnected",
+      "value": "未连接"
+    },
+    {
+      "name": "nearby_workbench_status_connected",
+      "value": "已连接"
+    },
+    {
+      "name": "nearby_workbench_status_lost",
+      "value": "连接已丢失"
+    },
+    {
+      "name": "nearby_workbench_btn_reconnect",
+      "value": "重新连接"
+    },
+    {
+      "name": "nearby_workbench_btn_export",
+      "value": "导出"
+    },
+    {
+      "name": "nearby_workbench_log_empty",
+      "value": "暂无会话日志"
+    },
+    {
+      "name": "nearby_toast_export_failed",
+      "value": "无法导出日志"
+    },
+    {
+      "name": "nearby_a11y_export_log",
+      "value": "导出日志"
+    },
+    {
+      "name": "nearby_workbench_advert_empty",
+      "value": "暂无广播记录"
+    },
+    {
+      "name": "nearby_workbench_advert_local_name",
+      "value": "本地名称"
+    },
+    {
+      "name": "nearby_workbench_advert_flags",
+      "value": "Flags"
+    },
+    {
+      "name": "nearby_workbench_advert_tx_power",
+      "value": "发射功率"
+    },
+    {
+      "name": "nearby_workbench_advert_uuid",
+      "value": "服务 UUID"
+    },
+    {
+      "name": "nearby_workbench_advert_manufacturer",
+      "value": "厂商数据"
+    },
+    {
+      "name": "nearby_workbench_advert_service_data",
+      "value": "服务数据"
+    },
+    {
+      "name": "nearby_workbench_advert_rssi",
+      "value": "RSSI"
+    },
+    {
+      "name": "nearby_a11y_advert_rssi",
+      "value": "RSSI 历史曲线"
+    },
+    {
+      "name": "nearby_inventory_filter_uuid",
+      "value": "服务 UUID"
+    },
+    {
+      "name": "nearby_inventory_filter_mfg",
+      "value": "厂商 ID"
+    },
+    {
+      "name": "nearby_inventory_filter_connectable",
+      "value": "仅可连接"
+    },
+    {
+      "name": "nearby_inventory_a11y_open_workbench",
+      "value": "打开设备工作台"
+    },
+    {
+      "name": "nearby_workbench_advert_filter",
+      "value": "扫描过滤"
+    },
+    {
+      "name": "nearby_workbench_advert_filter_none",
+      "value": "未启用（显示全部）"
+    },
+    {
+      "name": "nearby_workbench_connected",
+      "value": "已连接"
+    },
+    {
+      "name": "nearby_workbench_status_connecting",
+      "value": "连接中…"
+    },
+    {
+      "name": "nearby_toast_gatt_max_connections",
+      "value": "已达本机连接上限，请先断开其他设备"
+    },
+    {
+      "name": "nearby_gatt_write_hex",
+      "value": "写入 Hex"
+    },
+    {
+      "name": "nearby_gatt_read",
+      "value": "读取"
+    },
+    {
+      "name": "nearby_gatt_notify",
+      "value": "订阅通知"
+    },
+    {
+      "name": "nearby_gatt_services_empty",
+      "value": "未发现服务"
+    },
+    {
+      "name": "nearby_gatt_value_empty",
+      "value": "尚无数据"
+    },
+    {
+      "name": "nearby_gatt_error_invalid_hex",
+      "value": "Hex 格式无效"
+    },
+    {
+      "name": "nearby_gatt_error_read",
+      "value": "读取失败"
+    },
+    {
+      "name": "nearby_gatt_error_write",
+      "value": "写入失败"
+    },
+    {
+      "name": "nearby_gatt_error_notify",
+      "value": "订阅失败"
+    },
+    {
+      "name": "nearby_workbench_lan_host",
+      "value": "地址"
+    },
+    {
+      "name": "nearby_workbench_lan_services",
+      "value": "服务 / TXT"
+    },
+    {
+      "name": "nearby_workbench_lan_btn_tcp",
+      "value": "TCP 探测"
+    },
+    {
+      "name": "nearby_workbench_lan_btn_http",
+      "value": "HTTP GET"
+    },
+    {
+      "name": "nearby_workbench_lan_probing",
+      "value": "探测中…"
+    },
+    {
+      "name": "nearby_workbench_lan_tcp_result",
+      "value": "TCP"
+    },
+    {
+      "name": "nearby_workbench_lan_http_result",
+      "value": "HTTP"
+    },
+    {
+      "name": "nearby_workbench_lan_empty_target",
+      "value": "缺少主机或端口"
+    },
+    {
+      "name": "nearby_a11y_lan_tcp_probe",
+      "value": "TCP 端口探测"
+    },
+    {
+      "name": "nearby_a11y_lan_http_probe",
+      "value": "HTTP GET 探测"
+    }
+  ]
+}

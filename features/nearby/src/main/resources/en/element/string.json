@@ -1,0 +1,316 @@
+{
+  "string": [
+    {
+      "name": "nearby_scanning_hint",
+      "value": "Searching nearby devices…"
+    },
+    {
+      "name": "nearby_browse_device_count",
+      "value": "%1$d nearby devices"
+    },
+    {
+      "name": "nearby_empty_list",
+      "value": "No devices found yet. Wait a moment or move closer"
+    },
+    {
+      "name": "nearby_radar_tap_hint",
+      "value": "Tap a dot to view device info"
+    },
+    {
+      "name": "nearby_a11y_back",
+      "value": "Back"
+    },
+    {
+      "name": "nearby_inventory_scope_hint",
+      "value": "Nearby Bluetooth + devices on the current Wi-Fi"
+    },
+    {
+      "name": "nearby_inventory_scanning_hint",
+      "value": "Searching nearby Bluetooth and LAN devices…"
+    },
+    {
+      "name": "nearby_inventory_device_count",
+      "value": "Found %1$d devices"
+    },
+    {
+      "name": "nearby_inventory_empty",
+      "value": "No devices found. Move closer to Bluetooth devices; join Wi-Fi to find LAN devices on the same network"
+    },
+    {
+      "name": "nearby_inventory_wifi_ssid",
+      "value": "Current Wi-Fi: %1$s"
+    },
+    {
+      "name": "nearby_inventory_legend_ble",
+      "value": "Bluetooth"
+    },
+    {
+      "name": "nearby_inventory_legend_lan",
+      "value": "LAN"
+    },
+    {
+      "name": "nearby_inventory_rssi_line",
+      "value": "Signal %1$d dBm"
+    },
+    {
+      "name": "nearby_toast_action_failed",
+      "value": "Action failed. Please try again"
+    },
+    {
+      "name": "nearby_inventory_picker_sheet_title",
+      "value": "Choose a device"
+    },
+    {
+      "name": "nearby_btn_close_sheet",
+      "value": "Close"
+    },
+    {
+      "name": "nearby_inventory_picker_show",
+      "value": "Choose from list"
+    },
+    {
+      "name": "nearby_inventory_a11y_picker_show",
+      "value": "Choose from list. Opens the device picker"
+    },
+    {
+      "name": "nearby_inventory_kind_lan",
+      "value": "LAN"
+    },
+    {
+      "name": "nearby_inventory_kind_ble",
+      "value": "BT"
+    },
+    {
+      "name": "nearby_inventory_picker_empty",
+      "value": "No devices available"
+    },
+    {
+      "name": "nearby_adv_connectable",
+      "value": "Connectable"
+    },
+    {
+      "name": "nearby_adv_broadcast_only",
+      "value": "Broadcast only"
+    },
+    {
+      "name": "nearby_workbench_title",
+      "value": "Device workbench"
+    },
+    {
+      "name": "nearby_workbench_placeholder_body",
+      "value": "Workbench content appears here (Overview, Advert, GATT, Network, Log)."
+    },
+    {
+      "name": "nearby_workbench_tab_overview",
+      "value": "Overview"
+    },
+    {
+      "name": "nearby_workbench_tab_advert",
+      "value": "Advert"
+    },
+    {
+      "name": "nearby_workbench_tab_gatt",
+      "value": "GATT"
+    },
+    {
+      "name": "nearby_workbench_tab_lan",
+      "value": "Network"
+    },
+    {
+      "name": "nearby_workbench_tab_log",
+      "value": "Log"
+    },
+    {
+      "name": "nearby_workbench_btn_connect",
+      "value": "Connect"
+    },
+    {
+      "name": "nearby_workbench_btn_disconnect",
+      "value": "Disconnect"
+    },
+    {
+      "name": "nearby_workbench_btn_open_gatt",
+      "value": "Open GATT debug"
+    },
+    {
+      "name": "nearby_workbench_status_disconnected",
+      "value": "Not connected"
+    },
+    {
+      "name": "nearby_workbench_status_connected",
+      "value": "Connected"
+    },
+    {
+      "name": "nearby_workbench_status_lost",
+      "value": "Connection lost"
+    },
+    {
+      "name": "nearby_workbench_btn_reconnect",
+      "value": "Reconnect"
+    },
+    {
+      "name": "nearby_workbench_btn_export",
+      "value": "Export"
+    },
+    {
+      "name": "nearby_workbench_log_empty",
+      "value": "No session logs yet"
+    },
+    {
+      "name": "nearby_toast_export_failed",
+      "value": "Unable to export log"
+    },
+    {
+      "name": "nearby_a11y_export_log",
+      "value": "Export session log"
+    },
+    {
+      "name": "nearby_workbench_advert_empty",
+      "value": "No advertisement data yet"
+    },
+    {
+      "name": "nearby_workbench_advert_local_name",
+      "value": "Local name"
+    },
+    {
+      "name": "nearby_workbench_advert_flags",
+      "value": "Flags"
+    },
+    {
+      "name": "nearby_workbench_advert_tx_power",
+      "value": "TX power"
+    },
+    {
+      "name": "nearby_workbench_advert_uuid",
+      "value": "Service UUID"
+    },
+    {
+      "name": "nearby_workbench_advert_manufacturer",
+      "value": "Manufacturer data"
+    },
+    {
+      "name": "nearby_workbench_advert_service_data",
+      "value": "Service data"
+    },
+    {
+      "name": "nearby_workbench_advert_rssi",
+      "value": "RSSI"
+    },
+    {
+      "name": "nearby_a11y_advert_rssi",
+      "value": "RSSI history chart"
+    },
+    {
+      "name": "nearby_inventory_filter_uuid",
+      "value": "Service UUID"
+    },
+    {
+      "name": "nearby_inventory_filter_mfg",
+      "value": "Manufacturer ID"
+    },
+    {
+      "name": "nearby_inventory_filter_connectable",
+      "value": "Connectable only"
+    },
+    {
+      "name": "nearby_inventory_a11y_open_workbench",
+      "value": "Open device workbench"
+    },
+    {
+      "name": "nearby_workbench_advert_filter",
+      "value": "Scan filter"
+    },
+    {
+      "name": "nearby_workbench_advert_filter_none",
+      "value": "Off (showing all)"
+    },
+    {
+      "name": "nearby_workbench_connected",
+      "value": "Connected"
+    },
+    {
+      "name": "nearby_workbench_status_connecting",
+      "value": "Connecting…"
+    },
+    {
+      "name": "nearby_toast_gatt_max_connections",
+      "value": "Connection limit reached. Disconnect another device first."
+    },
+    {
+      "name": "nearby_gatt_write_hex",
+      "value": "Write hex"
+    },
+    {
+      "name": "nearby_gatt_read",
+      "value": "Read"
+    },
+    {
+      "name": "nearby_gatt_notify",
+      "value": "Notify"
+    },
+    {
+      "name": "nearby_gatt_services_empty",
+      "value": "No services"
+    },
+    {
+      "name": "nearby_gatt_value_empty",
+      "value": "No value yet"
+    },
+    {
+      "name": "nearby_gatt_error_invalid_hex",
+      "value": "Invalid hex"
+    },
+    {
+      "name": "nearby_gatt_error_read",
+      "value": "Read failed"
+    },
+    {
+      "name": "nearby_gatt_error_write",
+      "value": "Write failed"
+    },
+    {
+      "name": "nearby_gatt_error_notify",
+      "value": "Notify failed"
+    },
+    {
+      "name": "nearby_workbench_lan_host",
+      "value": "Address"
+    },
+    {
+      "name": "nearby_workbench_lan_services",
+      "value": "Services / TXT"
+    },
+    {
+      "name": "nearby_workbench_lan_btn_tcp",
+      "value": "TCP probe"
+    },
+    {
+      "name": "nearby_workbench_lan_btn_http",
+      "value": "HTTP GET"
+    },
+    {
+      "name": "nearby_workbench_lan_probing",
+      "value": "Probing…"
+    },
+    {
+      "name": "nearby_workbench_lan_tcp_result",
+      "value": "TCP"
+    },
+    {
+      "name": "nearby_workbench_lan_http_result",
+      "value": "HTTP"
+    },
+    {
+      "name": "nearby_workbench_lan_empty_target",
+      "value": "Missing host or port"
+    },
+    {
+      "name": "nearby_a11y_lan_tcp_probe",
+      "value": "Probe TCP port"
+    },
+    {
+      "name": "nearby_a11y_lan_http_probe",
+      "value": "Probe with HTTP GET"
+    }
+  ]
+}

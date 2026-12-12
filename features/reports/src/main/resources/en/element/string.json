@@ -1,0 +1,88 @@
+{
+  "string": [
+    {
+      "name": "reports_load_error",
+      "value": "Could not load. Try again."
+    },
+    {
+      "name": "reports_read_error",
+      "value": "Could not read report"
+    },
+    {
+      "name": "reports_clear_question",
+      "value": "Clear all reports?"
+    },
+    {
+      "name": "reports_delete_question",
+      "value": "Delete this report?"
+    },
+    {
+      "name": "reports_irreversible",
+      "value": "Deletion is permanent."
+    },
+    {
+      "name": "reports_cancel",
+      "value": "Cancel"
+    },
+    {
+      "name": "reports_delete",
+      "value": "Delete"
+    },
+    {
+      "name": "reports_delete_error",
+      "value": "Deletion failed"
+    },
+    {
+      "name": "reports_preview",
+      "value": "Share preview"
+    },
+    {
+      "name": "reports_share",
+      "value": "Share"
+    },
+    {
+      "name": "reports_brand",
+      "value": "BlueScopes"
+    },
+    {
+      "name": "reports_incomplete",
+      "value": "Sharing did not complete"
+    },
+    {
+      "name": "reports_prior",
+      "value": "Previous · "
+    },
+    {
+      "name": "reports_current",
+      "value": "Current · "
+    },
+    {
+      "name": "reports_repeat",
+      "value": "Check again"
+    },
+    {
+      "name": "reports_delete_one",
+      "value": "Delete report"
+    },
+    {
+      "name": "reports_show_all",
+      "value": "All reports"
+    },
+    {
+      "name": "reports_refresh",
+      "value": "Refresh"
+    },
+    {
+      "name": "reports_empty",
+      "value": "No reports yet. Save one after a check."
+    },
+    {
+      "name": "reports_more",
+      "value": "Load more"
+    },
+    {
+      "name": "reports_clear",
+      "value": "Clear all reports"
+    }
+  ]
+}
