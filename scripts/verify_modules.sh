@@ -6,6 +6,7 @@ export PATH="$studio/tools/node/bin:$studio/tools/ohpm/bin:$studio/tools/hvigor/
 export DEVECO_SDK_HOME="${DEVECO_SDK_HOME:-$studio/sdk}"
 rtk node --test scripts/*.test.mjs
 rtk node scripts/verify_radar_layout_local.mjs
+rtk python3 features/reports/src/test/test_migration.py
 rtk ohpm install
 for path in commons/foundation commons/connectivity features/nearby features/diagnostics features/reports entry; do
   name="${path##*/}"

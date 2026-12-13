@@ -4,7 +4,7 @@
  */
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { describe, beforeAll, afterAll, it, expect } from '@ohos/hypium';
-import { Driver, ON, On, DisplayRotation } from '@ohos.UiTest';
+import { Driver, ON, On, MatchPattern, DisplayRotation } from '@ohos.UiTest';
 
 const BUNDLE = 'com.lanplace.bluescopes';
 const ENTRY_MODULE = 'entry';
@@ -35,6 +35,13 @@ class UiCopy {
   tabAdvert: string = '广播';
   tabGatt: string = 'GATT';
   tabLan: string = '网络';
+  tools: string = '检测与报告';
+  ipp: string = '打印机发现检查';
+  startCheck: string = '开始检查';
+  saveReport: string = '保存报告';
+  repeatCheck: string = '再检查';
+  prior: string = '上次 · ';
+  current: string = '本次 · ';
   tabLog: string = '日志';
 }
 
@@ -62,6 +69,13 @@ function englishCopy(): UiCopy {
   copy.tabAdvert = 'Advert';
   copy.tabGatt = 'GATT';
   copy.tabLan = 'Network';
+  copy.tools = 'Checks and reports';
+  copy.ipp = 'Printer discovery';
+  copy.startCheck = 'Start check';
+  copy.saveReport = 'Save report';
+  copy.repeatCheck = 'Check again';
+  copy.prior = 'Previous · ';
+  copy.current = 'Current · ';
   copy.tabLog = 'Log';
   return copy;
 }
@@ -292,6 +306,28 @@ export default function agcAuditFlowTest() {
       expect(captionBounds.right <= actionBounds.right + 24).assertTrue();
       await driver.setDisplayRotation(DisplayRotation.ROTATION_0);
       await driver.delayMs(PAGE_WAIT_MS);
+      done();
+    });
+
+    it('ippSaveRecheckAndCompare', 0, async (done: Function) => {
+      await existThenClickWithin(driver, ON.text(copy.agree), 1500);
+      expect(await existThenClick(driver, ON.text(copy.tools))).assertTrue();
+      expect(await existThenClick(driver, ON.text(copy.ipp))).assertTrue();
+      for (let attempt = 0; attempt < 2; attempt++) {
+        expect(await existThenClick(driver, ON.text(copy.startCheck))).assertTrue();
+        // A disabled Wi-Fi adapter is also a completed, reportable check.
+        expect(await existThenClickWithin(driver, ON.text(copy.saveReport), 30000)).assertTrue();
+        expect(await componentExists(driver, ON.text(copy.current, MatchPattern.STARTS_WITH))).assertTrue();
+        if (attempt === 0) {
+          expect(await existThenClick(driver, ON.text(copy.repeatCheck))).assertTrue();
+        }
+      }
+      expect(await componentExists(driver, ON.text(copy.prior, MatchPattern.STARTS_WITH))).assertTrue();
+      expect(await componentExists(driver, ON.text(' → ', MatchPattern.CONTAINS))).assertTrue();
+      await driver.pressBack();
+      expect(await componentExists(driver, ON.text(copy.ipp))).assertTrue();
+      await driver.pressBack();
+      expect(await componentExists(driver, ON.text(copy.discover))).assertTrue();
       done();
     });
 

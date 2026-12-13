@@ -9,13 +9,46 @@ export enum InventoryUiPhase {
   Results
 }
 
+export interface InventoryPort {
+  snapshot(): HomeInventoryDevice[];
+  start(ble: boolean, lan: boolean, update: (rows: HomeInventoryDevice[]) => void, complete: () => void): boolean;
+  stop(): void;
+}
+
+class CoordinatorPort implements InventoryPort {
+  private context?: common.Context;
+
+  constructor(context?: common.Context) {
+    this.context = context;
+  }
+
+  snapshot(): HomeInventoryDevice[] {
+    return HomeInventoryCoordinator.snapshotDevices();
+  }
+
+  start(ble: boolean, lan: boolean, update: (rows: HomeInventoryDevice[]) => void, complete: () => void): boolean {
+    return this.context !== undefined && HomeInventoryCoordinator.start(this.context, update, complete, ble, lan);
+  }
+
+  stop(): void {
+    HomeInventoryCoordinator.stop(false);
+  }
+}
+
 @Observed
 export class InventoryViewModel {
   devices: HomeInventoryDevice[] = [];
   phase: InventoryUiPhase = InventoryUiPhase.Results;
   private revision: number = 0;
 
+  private port: InventoryPort;
+
+  constructor(port: InventoryPort = new CoordinatorPort()) {
+    this.port = port;
+  }
+
   initialize(context: common.Context): ScanFilter {
+    this.port = new CoordinatorPort(context);
     ScanUiLabels.load(context);
     this.refresh();
     return ScanFilterHolder.current();
@@ -27,7 +60,7 @@ export class InventoryViewModel {
   }
 
   refresh(): void {
-    this.devices = HomeInventoryCoordinator.snapshotDevices();
+    this.devices = this.port.snapshot();
   }
 
   private selectedPrinter?: HomeInventoryDevice;
@@ -49,21 +82,21 @@ export class InventoryViewModel {
     if (this.selectedPrinter?.deviceKey === key) {
       return this.selectedPrinter;
     }
-    return HomeInventoryCoordinator.snapshotDevices().find((item: HomeInventoryDevice) => item.deviceKey === key);
+    return this.port.snapshot().find((item: HomeInventoryDevice) => item.deviceKey === key);
   }
 
   isDemo(): boolean {
     return BleScanCoordinator.useMockScan();
   }
 
-  start(context: common.Context, ble: boolean, lan: boolean): boolean {
-    if ((!ble && !lan) || HomeInventoryCoordinator.isScanning()) {
+  start(ble: boolean, lan: boolean): boolean {
+    if ((!ble && !lan) || this.phase === InventoryUiPhase.Scanning) {
       return false;
     }
     const token = ++this.revision;
     this.phase = InventoryUiPhase.Scanning;
     try {
-      const started = HomeInventoryCoordinator.start(context, (rows: HomeInventoryDevice[]) => {
+      const started = this.port.start(ble, lan, (rows: HomeInventoryDevice[]) => {
         if (token === this.revision) {
           this.devices = rows.slice();
         }
@@ -71,7 +104,7 @@ export class InventoryViewModel {
         if (token === this.revision) {
           this.phase = InventoryUiPhase.Results;
         }
-      }, ble, lan);
+      });
       if (started) {
         return true;
       }
@@ -85,7 +118,7 @@ export class InventoryViewModel {
   stop(): void {
     this.revision++;
     if (this.phase === InventoryUiPhase.Scanning) {
-      HomeInventoryCoordinator.stop(false);
+      this.port.stop();
     }
     this.phase = InventoryUiPhase.Results;
   }

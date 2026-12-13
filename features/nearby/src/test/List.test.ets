@@ -1,3 +1,4 @@
+import inventoryVmTest from './InventoryViewModel.test';
 import scanFilterTest from './ScanFilter.test';
 import logEventBusTest from './LogEventBus.test';
 import radarLayoutHelperTest from './RadarLayoutHelper.test';
@@ -15,6 +16,7 @@ import workbenchShellStateTest from './WorkbenchShellState.test';
 import agcAuditLayoutTest from './AgcAuditLayout.test';
 
 export default function testsuite() {
+  inventoryVmTest();
   scanFilterTest();
   logEventBusTest();
   radarLayoutHelperTest();

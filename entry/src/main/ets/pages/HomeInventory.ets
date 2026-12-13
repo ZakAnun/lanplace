@@ -222,7 +222,7 @@ export struct HomeInventory {
       if (useMockBle) {
         this.prompt().showToast({ message: $r('app.string.toast_mock_demo') });
       }
-      const started = this.model.start(context, enableBleScan, enableLanScan);
+      const started = this.model.start(enableBleScan, enableLanScan);
       if (!started) {
         this.prompt().showToast({ message: $r('app.string.toast_scan_start_failed') });
       }
