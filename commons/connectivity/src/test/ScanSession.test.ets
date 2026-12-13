@@ -1,5 +1,5 @@
 import { GattConnectionRegistry } from '../main/ets/features/gatt/data/GattConnectionRegistry';
-import { ScanSession, ScanRequest, ScanListener } from '../main/ets/ScanSession';
+import { ScanSession, ScanRequest, ScanOwner, ScanListener } from '../main/ets/ScanSession';
 import { describe, it, expect } from '@ohos/hypium';
 
 class FakeScan implements ScanRequest, ScanListener {
@@ -40,6 +40,31 @@ class FakeScan implements ScanRequest, ScanListener {
 
 export default function scanSessionTest() {
   describe('ScanSession', () => {
+    it('isolatesInventoryAndDiagnosticsAcrossSwitches', 0, () => {
+      const session = new ScanSession();
+      const inventory = new ScanOwner(session);
+      const diagnostics = new ScanOwner(session);
+      const first = new FakeScan();
+      const second = new FakeScan();
+      expect(inventory.start(first, first)).assertTrue();
+      expect(diagnostics.start(second, second)).assertFalse();
+      diagnostics.stop();
+      expect(inventory.isScanning()).assertTrue();
+      inventory.stop(false);
+      expect(diagnostics.start(second, second)).assertTrue();
+      inventory.stop();
+      first.fire();
+      first.expire();
+      expect(first.writes).assertEqual(1);
+      expect(first.completions).assertEqual(0);
+      expect(diagnostics.isScanning()).assertTrue();
+      session.stop();
+      second.fire();
+      expect(second.writes).assertEqual(1);
+      expect(second.completions).assertEqual(1);
+      expect(diagnostics.isScanning()).assertFalse();
+    });
+
     it('ignoresEventsDuringDetachAndAfterRestart', 0, () => {
       const session = new ScanSession();
       const first = new FakeScan();

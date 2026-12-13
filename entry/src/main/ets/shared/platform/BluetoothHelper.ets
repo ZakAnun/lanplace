@@ -5,7 +5,7 @@ export class BluetoothHelper {
     try {
       return access.getState() === access.BluetoothState.STATE_ON;
     } catch (_err) {
-      return true;
+      throw new Error("BluetoothHelper state unknown");
     }
   }
 }

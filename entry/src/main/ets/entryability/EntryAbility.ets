@@ -19,13 +19,15 @@ import { window } from '@kit.ArkUI';
 const DOMAIN = 0x0000;
 
 export default class EntryAbility extends UIAbility {
+  private readonly scanSession: ScanSession = new ScanSession();
   private mainWindow: window.Window | null = null;
   private readonly onWindowSizeChange = (size: window.Size): void => {
     WindowLayoutStore.applySize(size.width, size.height);
   };
 
   onCreate(want: Want, launchParam: AbilityConstant.LaunchParam): void {
-    HomeInventoryCoordinator.installSession(new ScanSession());
+    HomeInventoryCoordinator.installSession(this.scanSession);
+    DeviceCheckSource.installSession(this.scanSession);
     LogEventBus.bindStore(new InMemoryLogStore());
     AdvertHistory.bindStore(new AdvertHistoryStore());
     GattFacade.bindFacade(new DefaultGattFacade(new HarmonyBleGattClient()));
@@ -34,8 +36,7 @@ export default class EntryAbility extends UIAbility {
   }
 
   onDestroy(): void {
-    DeviceCheckSource.stopForBackground();
-    HomeInventoryCoordinator.stop(false);
+    this.scanSession.stop(false);
     for (const id of GattFacade.connectedDeviceIds()) {
       GattFacade.disconnect(id).catch(() => {
         hilog.warn(DOMAIN, 'BlueScopes', 'GATT disconnect failed during teardown');
@@ -121,8 +122,7 @@ export default class EntryAbility extends UIAbility {
   }
 
   onBackground(): void {
-    DeviceCheckSource.stopForBackground();
-    HomeInventoryCoordinator.stopForBackground();
+    this.scanSession.stop();
     hilog.info(DOMAIN, 'testTag', '%{public}s', 'Ability onBackground');
   }
 }

@@ -187,8 +187,13 @@ export struct HomeInventory {
       }
 
       let enableBleScan = btGranted;
-      if (btGranted && !useMockBle && !BluetoothHelper.isEnabled()) {
-        this.prompt().showToast({ message: $r('app.string.toast_bluetooth_off') });
+      try {
+        if (btGranted && !useMockBle && !BluetoothHelper.isEnabled()) {
+          this.prompt().showToast({ message: $r('app.string.toast_bluetooth_off') });
+          enableBleScan = false;
+        }
+      } catch (_) {
+        this.prompt().showToast({ message: $r('app.string.toast_action_failed') });
         enableBleScan = false;
       }
 
@@ -196,7 +201,12 @@ export struct HomeInventory {
       if (!this.pageAlive || !this.active) {
         return;
       }
-      let enableLanScan = useMockBle ? true : WifiNetworkHelper.isWifiLinked();
+      let enableLanScan = useMockBle;
+      try {
+        enableLanScan = useMockBle || WifiNetworkHelper.isWifiLinked();
+      } catch (_) {
+        this.prompt().showToast({ message: $r('app.string.toast_action_failed') });
+      }
       if (!enableLanScan && !useMockBle && enableBleScan) {
         this.prompt().showToast({ message: $r('app.string.toast_wifi_only_ble') });
       }

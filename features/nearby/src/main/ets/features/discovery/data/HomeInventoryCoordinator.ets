@@ -4,6 +4,7 @@ import { bleInventoryKey } from '../domain/InventoryDeviceMerge';
 import { applyConnectedBadge } from '../domain/mergeRegistryLinkState';
 import {
   GattFacade,
+  ScanOwner,
   ScanRequest,
   ScanSession,
   formatLanExtraLine,
@@ -23,13 +24,13 @@ type InventoryUpdateCallback = (devices: HomeInventoryDevice[]) => void;
 type InventoryCompleteCallback = () => void;
 
 export class HomeInventoryCoordinator {
-  private static session?: ScanSession;
+  private static session?: ScanOwner;
   private static bleDevices: ScannedDevice[] = [];
   private static lanDevices: LanDiscoveredDevice[] = [];
 
   static installSession(session: ScanSession): void {
     HomeInventoryCoordinator.session?.stop(false);
-    HomeInventoryCoordinator.session = session;
+    HomeInventoryCoordinator.session = new ScanOwner(session);
   }
 
   static isScanning(): boolean {
@@ -151,7 +152,7 @@ export class HomeInventoryCoordinator {
     return session.start(request, {
       onUpdate: () => onUpdate(HomeInventoryCoordinator.mergeDevices()),
       onComplete: onComplete ?? (() => {})
-    }) !== undefined;
+    });
   }
 
   static stop(notifyComplete: boolean = true): void {

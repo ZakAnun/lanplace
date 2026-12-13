@@ -18,15 +18,15 @@ export class WifiNetworkHelper {
     try {
       return wifiManager.isConnected();
     } catch (_err) {
-      return false;
+      throw new Error("WifiNetworkHelper state unknown");
     }
   }
 
   static async linkedSsid(): Promise<string> {
-    if (!WifiNetworkHelper.isWifiLinked()) {
-      return '';
-    }
     try {
+      if (!WifiNetworkHelper.isWifiLinked()) {
+        return '';
+      }
       const info: wifiManager.WifiLinkedInfo = await wifiManager.getLinkedInfo();
       if (info.connState !== wifiManager.ConnState.CONNECTED) {
         return '';

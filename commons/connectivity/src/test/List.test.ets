@@ -1,3 +1,4 @@
+import resolutionTest from './Resolution.test';
 import bytesHexTest from './BytesHex.test';
 import scanSessionTest from './ScanSession.test';
 import gattWriteQueueTest from './GattWriteQueue.test';
@@ -11,6 +12,7 @@ import gattConnectionRegistryTest from './GattConnectionRegistry.test';
 import httpHeadProbeTest from './HttpHeadProbe.test';
 
 export default function testsuite() {
+  resolutionTest();
   bytesHexTest();
   scanSessionTest();
   gattWriteQueueTest();

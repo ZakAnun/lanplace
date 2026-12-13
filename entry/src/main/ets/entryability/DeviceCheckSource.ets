@@ -1,4 +1,7 @@
 import {
+  ScanSession,
+  ScanOwner,
+  ScanRequest,
   ScannedDevice,
   ScanUiLabels,
   BleScanService,
@@ -14,15 +17,19 @@ import { CheckSource } from 'diagnostics';
 
 export class DeviceCheckSource implements CheckSource {
   private context: common.UIAbilityContext;
-  private static owner: DeviceCheckSource | undefined = undefined;
-  private channel: string = '';
+  private static session?: ScanSession;
+  private owner?: ScanOwner;
+
+  static installSession(session: ScanSession): void {
+    DeviceCheckSource.session = session;
+  }
 
   constructor(context: common.UIAbilityContext) {
     this.context = context;
-  }
-
-  static stopForBackground(): void {
-    DeviceCheckSource.owner?.stop();
+    const session = DeviceCheckSource.session;
+    if (session) {
+      this.owner = new ScanOwner(session);
+    }
   }
 
   async prepare(kind: string): Promise<string> {
@@ -41,28 +48,35 @@ export class DeviceCheckSource implements CheckSource {
 
   start(kind: string, devices: (list: ScannedDevice[]) => void, ipp: (count: number) => void,
     sample: (id: string, rssi: number) => void, failed: () => void): boolean {
-    if (DeviceCheckSource.owner || MdnsScanService.isScanning() || BleScanService.isScanning()) {
+    const owner = this.owner;
+    if (!owner) {
       return false;
     }
-    const started = kind === 'ipp' ?
-      MdnsScanService.start(this.context, (list: LanDiscoveredDevice[]) => ipp(list.length), true, failed) :
-      BleScanService.start(devices, undefined, sample);
-    if (started) {
-      this.channel = kind;
-      DeviceCheckSource.owner = this;
-    }
-    return started;
+    const printer = kind === 'ipp';
+    const request: ScanRequest = {
+      start: (dispatch: (write: () => void) => void): boolean => {
+        if (printer) {
+          return MdnsScanService.start(this.context, (list: LanDiscoveredDevice[]) => {
+            dispatch(() => ipp(list.length));
+          }, true, () => dispatch(failed));
+        }
+        return BleScanService.start((list: ScannedDevice[]) => dispatch(() => devices(list)),
+          undefined, (id: string, rssi: number) => dispatch(() => sample(id, rssi)));
+      },
+      // DiagnosticsPanel owns the measurement window and stops this handle on finish.
+      schedule: (): () => void => () => {},
+      stop: () => {
+        if (printer) {
+          MdnsScanService.stop();
+        } else {
+          BleScanService.stop(BLE_SCAN_STOP_QUIET);
+        }
+      }
+    };
+    return owner.start(request, { onUpdate: () => {}, onComplete: failed });
   }
 
   stop(): void {
-    if (DeviceCheckSource.owner !== this) {
-      return;
-    }
-    DeviceCheckSource.owner = undefined;
-    if (this.channel === 'ipp') {
-      MdnsScanService.stop();
-    } else {
-      BleScanService.stop(BLE_SCAN_STOP_QUIET);
-    }
+    this.owner?.stop(false);
   }
 }

@@ -1,4 +1,4 @@
-export { ScanRequest, ScanSession } from './src/main/ets/ScanSession';
+export { ScanOwner, ScanRequest, ScanSession } from './src/main/ets/ScanSession';
 export { AdvertHistoryStore } from './src/main/ets/features/advert/data/AdvertHistoryStore';
 export { AdvertHistory, AdvertSnapshot } from './src/main/ets/features/advert/domain/AdvertHistory';
 export { RssiSample } from './src/main/ets/features/advert/domain/RssiRingBuffer';

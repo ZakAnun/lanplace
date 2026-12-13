@@ -25,7 +25,12 @@ export class ScanSession {
     this.current?.stop(notifyComplete);
   }
 
-  start(request: ScanRequest, listener: ScanListener): ScanHandle | undefined {
+  owns(handle: ScanHandle | undefined): boolean {
+    return handle !== undefined && this.current === handle;
+  }
+
+  start(request: ScanRequest, listener: ScanListener,
+    attach?: (handle: ScanHandle) => void): ScanHandle | undefined {
     if (this.current || this.stopping) {
       return undefined;
     }
@@ -52,6 +57,7 @@ export class ScanSession {
     };
     this.current = handle;
     try {
+      attach?.(handle);
       // Mock BLE can publish synchronously before the transport reports success.
       const started = request.start((write: () => void) => {
         if (this.current !== handle) {
@@ -62,17 +68,29 @@ export class ScanSession {
           return;
         }
         write();
-        listener.onUpdate();
+        if (this.current === handle) {
+          listener.onUpdate();
+        }
       });
       if (!started || this.current !== handle) {
         handle.stop(false);
         return undefined;
       }
       cancel = request.schedule(() => handle.stop());
+      if (this.current !== handle) {
+        cancel();
+        return undefined;
+      }
       for (const write of pending) {
+        if (this.current !== handle) {
+          return undefined;
+        }
         write();
       }
       pending.length = 0;
+      if (this.current !== handle) {
+        return undefined;
+      }
       ready = true;
       listener.onUpdate();
       return handle;
@@ -80,5 +98,28 @@ export class ScanSession {
       handle.stop(false);
       throw err instanceof Error ? err : new Error(String(err));
     }
+  }
+}
+
+export class ScanOwner {
+  private session: ScanSession;
+  private handle?: ScanHandle;
+
+  constructor(session: ScanSession) {
+    this.session = session;
+  }
+
+  isScanning(): boolean {
+    return this.session.owns(this.handle);
+  }
+
+  start(request: ScanRequest, listener: ScanListener): boolean {
+    return this.session.start(request, listener, (handle: ScanHandle) => {
+      this.handle = handle;
+    }) !== undefined;
+  }
+
+  stop(notifyComplete: boolean = true): void {
+    this.handle?.stop(notifyComplete);
   }
 }

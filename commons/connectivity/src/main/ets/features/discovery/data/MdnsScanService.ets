@@ -1,3 +1,4 @@
+import { ResolutionTracker } from '../../../ResolutionTracker';
 import { DEBUG } from '../../../../../../BuildProfile';
 import { printableTxtBytes } from '../../lan/domain/ProbeTypes';
 import { DeviceEnvironment } from '../../../shared/platform/DeviceEnvironment';
@@ -139,8 +140,15 @@ export class MdnsScanService {
     MdnsScanService.emitUpdate();
   }
 
-  private static attachDiscovery(context: common.Context, serviceType: string, onFailure?: () => void): void {
+  private static attachDiscovery(context: common.Context, serviceType: string, onFailure?: () => void,
+    progress?: (pending: number, failed: number) => void): void {
     const discoveries = MdnsScanService.discoveries;
+    const tracker = new ResolutionTracker();
+    const emit = (): void => {
+      if (MdnsScanService.scanning && discoveries === MdnsScanService.discoveries) {
+        progress?.(tracker.pending, tracker.failed);
+      }
+    };
     try {
       const discovery = mdns.createDiscoveryService(context, serviceType);
       discovery.on('discoveryStart', (event: mdns.DiscoveryEventInfo) => {
@@ -152,20 +160,39 @@ export class MdnsScanService {
         if (!MdnsScanService.scanning || discoveries !== MdnsScanService.discoveries) {
           return;
         }
-        mdns.resolveLocalService(context, serviceInfo).then((resolved: mdns.LocalServiceInfo) => {
-          if (!MdnsScanService.scanning || discoveries !== MdnsScanService.discoveries) {
-            return;
+        const key = serviceInfo.serviceName ?? '';
+        const token = tracker.begin(key);
+        emit();
+        const failure = (): void => {
+          if (tracker.finish(key, token, false)) {
+            emit();
           }
-          MdnsScanService.ingestResolvedService(serviceType, resolved);
-        }).catch(() => {
-          // resolve 超时或失败时忽略单条
-        });
+        };
+        try {
+          mdns.resolveLocalService(context, serviceInfo).then((resolved: mdns.LocalServiceInfo) => {
+            if (!MdnsScanService.scanning || discoveries !== MdnsScanService.discoveries) {
+              return;
+            }
+            if (!resolved.host?.address || (progress && !resolved.port)) {
+              failure();
+              return;
+            }
+            if (tracker.finish(key, token, true)) {
+              MdnsScanService.ingestResolvedService(serviceType, resolved);
+              emit();
+            }
+          }).catch(failure);
+        } catch (_) {
+          failure();
+        }
       });
       discovery.on('serviceLost', (serviceInfo: mdns.LocalServiceInfo) => {
         if (!MdnsScanService.scanning || discoveries !== MdnsScanService.discoveries) {
           return;
         }
         const name = serviceInfo.serviceName ?? '';
+        tracker.lost(name);
+        emit();
         if (name.length === 0) {
           return;
         }
@@ -209,7 +236,8 @@ export class MdnsScanService {
   }
 
   static start(context: common.Context, onUpdate: LanUpdateCallback, ippOnly: boolean = false,
-    onFailure?: () => void): boolean {
+    onFailure?: () => void,
+    progress?: (pending: number, failed: number) => void): boolean {
     if (MdnsScanService.scanning) {
       return false;
     }
@@ -228,7 +256,7 @@ export class MdnsScanService {
 
     const types = ippOnly ? ['_ipp._tcp'] : LAN_SERVICE_TYPES;
     for (let i = 0; i < types.length; i++) {
-      MdnsScanService.attachDiscovery(context, types[i], onFailure);
+      MdnsScanService.attachDiscovery(context, types[i], onFailure, progress);
     }
     if (MdnsScanService.discoveries.length === 0) {
       MdnsScanService.scanning = false;
