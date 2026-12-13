@@ -1,6 +1,10 @@
-# 本地思考 / 设计 / Superpowers（不提交）
-/docs/design/
-/docs/superpowers/
+# docs 仅跟踪隐私政策，其他设计、计划和验收材料保留在本地
+/docs/*
+!/docs/legal/
+/docs/legal/*
+!/docs/legal/privacy-en.html
+!/docs/legal/privacy-zh.html
+!/docs/legal/privacy-policy-mvp-zh.md
 /.superpowers/
 
 /node_modules
