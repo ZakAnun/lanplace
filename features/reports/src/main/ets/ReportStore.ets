@@ -3,10 +3,16 @@ import { relationalStore } from '@kit.ArkData';
 import { ReportDraft } from 'foundation';
 import { Report } from './Report';
 
+import { encodeMetrics, decodeMetrics } from './Metrics';
+
+const ADD_METRICS = 'ALTER TABLE reports ADD COLUMN metrics TEXT';
+const DETACH_SOURCE = 'UPDATE reports SET source = NULL WHERE source = ?';
+const DELETE_ONE = 'DELETE FROM reports WHERE id = ?';
+
 let connection: Promise<relationalStore.RdbStore> | undefined;
 
 export function validateReportVersion(version: number): void {
-  if (version !== 0 && version !== 1) {
+  if (version !== 0 && version !== 1 && version !== 2) {
     throw new Error('Unsupported report schema');
   }
 }
@@ -16,14 +22,17 @@ async function openStore(context: common.UIAbilityContext): Promise<relationalSt
     name: 'reports.db', securityLevel: relationalStore.SecurityLevel.S3
   });
   validateReportVersion(db.version);
-  if (db.version === 0) {
+  if (db.version < 2) {
     db.beginTransaction();
     try {
-      await db.executeSql('CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT,' +
-        'created INTEGER NOT NULL, kind TEXT NOT NULL, summary TEXT NOT NULL, note TEXT, source INTEGER)');
-      await db.executeSql('CREATE INDEX IF NOT EXISTS by_time ON reports(created DESC, id DESC)');
-      await db.executeSql('CREATE INDEX IF NOT EXISTS by_source ON reports(source)');
-      db.version = 1;
+      if (db.version === 0) {
+        await db.executeSql('CREATE TABLE IF NOT EXISTS reports (id INTEGER PRIMARY KEY AUTOINCREMENT,' +
+          'created INTEGER NOT NULL, kind TEXT NOT NULL, summary TEXT NOT NULL, note TEXT, source INTEGER)');
+        await db.executeSql('CREATE INDEX IF NOT EXISTS by_time ON reports(created DESC, id DESC)');
+        await db.executeSql('CREATE INDEX IF NOT EXISTS by_source ON reports(source)');
+      }
+      await db.executeSql(ADD_METRICS);
+      db.version = 2;
       db.commit();
     } catch (error) {
       db.rollBack();
@@ -46,14 +55,15 @@ async function database(context: common.UIAbilityContext): Promise<relationalSto
 }
 
 function read(db: relationalStore.RdbStore, clause: string, params: number[]): Report[] {
-  const result = db.querySqlSync('SELECT id, created, kind, summary, note, source FROM reports ' + clause, params);
+  const result = db.querySqlSync('SELECT id, created, kind, summary, note, source, metrics FROM reports ' + clause, params);
   const rows: Report[] = [];
   try {
     while (result.goToNextRow()) {
       rows.push({
         id: result.getLong(0), createdAt: result.getLong(1), kind: result.getString(2),
         summary: result.getString(3), note: result.isColumnNull(4) ? undefined : result.getString(4),
-        sourceId: result.isColumnNull(5) ? undefined : result.getLong(5)
+        sourceId: result.isColumnNull(5) ? undefined : result.getLong(5),
+        metrics: decodeMetrics(result.isColumnNull(6) ? null : result.getString(6))
       });
     }
     return rows;
@@ -69,6 +79,7 @@ export async function saveReport(context: common.UIAbilityContext, draft: Report
     const source = draft.sourceId ? read(db, 'WHERE id = ?', [draft.sourceId])[0] : undefined;
     const values: relationalStore.ValuesBucket = {
       created: draft.createdAt, kind: draft.kind, summary: draft.summary,
+      metrics: draft.metrics === undefined ? null : encodeMetrics(draft.metrics),
       note: draft.note ?? null, source: source && source.kind === draft.kind ? source.id : null
     };
     const id = db.insertSync('reports', values);
@@ -87,9 +98,8 @@ export async function deleteReport(context: common.UIAbilityContext, id: number)
   const db = await database(context);
   db.beginTransaction();
   try {
-    const values: relationalStore.ValuesBucket = { source: null };
-    db.updateSync(values, new relationalStore.RdbPredicates('reports').equalTo('source', id));
-    db.deleteSync(new relationalStore.RdbPredicates('reports').equalTo('id', id));
+    db.executeSync(DETACH_SOURCE, [id]);
+    db.executeSync(DELETE_ONE, [id]);
     db.commit();
   } catch (error) {
     db.rollBack();

@@ -83,6 +83,86 @@
     {
       "name": "reports_clear",
       "value": "Clear all reports"
+    },
+    {
+      "name": "reports_metric_notrun",
+      "value": "Not run"
+    },
+    {
+      "name": "reports_metric_passed",
+      "value": "Passed"
+    },
+    {
+      "name": "reports_metric_denied",
+      "value": "Denied"
+    },
+    {
+      "name": "reports_metric_disabled",
+      "value": "Off"
+    },
+    {
+      "name": "reports_metric_unknown",
+      "value": "Unknown"
+    },
+    {
+      "name": "reports_metric_failed",
+      "value": "Failed"
+    },
+    {
+      "name": "reports_metric_empty",
+      "value": "No results"
+    },
+    {
+      "name": "reports_metric_timeout",
+      "value": "Timed out"
+    },
+    {
+      "name": "reports_metric_cancelled",
+      "value": "Cancelled"
+    },
+    {
+      "name": "reports_metric_insufficient",
+      "value": "Insufficient samples"
+    },
+    {
+      "name": "reports_metric_unresolved",
+      "value": "Unresolved"
+    },
+    {
+      "name": "reports_metric_permission",
+      "value": "Permission"
+    },
+    {
+      "name": "reports_metric_adapter",
+      "value": "Adapter"
+    },
+    {
+      "name": "reports_metric_discovery",
+      "value": "Discovery"
+    },
+    {
+      "name": "reports_metric_resolution",
+      "value": "Resolution"
+    },
+    {
+      "name": "reports_metric_count",
+      "value": "Found"
+    },
+    {
+      "name": "reports_metric_pending",
+      "value": "Pending"
+    },
+    {
+      "name": "reports_metric_failed_count",
+      "value": "Failed"
+    },
+    {
+      "name": "reports_metric_median",
+      "value": "Median (dBm)"
+    },
+    {
+      "name": "reports_metric_samples",
+      "value": "Samples"
     }
   ]
 }

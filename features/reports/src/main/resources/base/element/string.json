@@ -83,6 +83,86 @@
     {
       "name": "reports_clear",
       "value": "清空全部报告"
+    },
+    {
+      "name": "reports_metric_notrun",
+      "value": "未执行"
+    },
+    {
+      "name": "reports_metric_passed",
+      "value": "通过"
+    },
+    {
+      "name": "reports_metric_denied",
+      "value": "已拒绝"
+    },
+    {
+      "name": "reports_metric_disabled",
+      "value": "未开启"
+    },
+    {
+      "name": "reports_metric_unknown",
+      "value": "未知"
+    },
+    {
+      "name": "reports_metric_failed",
+      "value": "失败"
+    },
+    {
+      "name": "reports_metric_empty",
+      "value": "无结果"
+    },
+    {
+      "name": "reports_metric_timeout",
+      "value": "超时"
+    },
+    {
+      "name": "reports_metric_cancelled",
+      "value": "已取消"
+    },
+    {
+      "name": "reports_metric_insufficient",
+      "value": "样本不足"
+    },
+    {
+      "name": "reports_metric_unresolved",
+      "value": "未解析"
+    },
+    {
+      "name": "reports_metric_permission",
+      "value": "权限"
+    },
+    {
+      "name": "reports_metric_adapter",
+      "value": "适配器"
+    },
+    {
+      "name": "reports_metric_discovery",
+      "value": "发现"
+    },
+    {
+      "name": "reports_metric_resolution",
+      "value": "解析"
+    },
+    {
+      "name": "reports_metric_count",
+      "value": "发现数量"
+    },
+    {
+      "name": "reports_metric_pending",
+      "value": "待解析"
+    },
+    {
+      "name": "reports_metric_failed_count",
+      "value": "失败数量"
+    },
+    {
+      "name": "reports_metric_median",
+      "value": "中位数（dBm）"
+    },
+    {
+      "name": "reports_metric_samples",
+      "value": "样本数"
     }
   ]
 }
