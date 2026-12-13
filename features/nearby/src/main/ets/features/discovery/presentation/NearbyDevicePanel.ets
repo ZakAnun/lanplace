@@ -51,9 +51,11 @@ export struct NearbyDevicePanel {
   }
 
   private selectedDevice(): ScannedDevice {
-    for (let i = 0; i < this.devices.length; i++) {
-      if (this.devices[i].deviceId === this.selectedDeviceId) {
-        return this.devices[i];
+    const devices: ScannedDevice[] = this.devices;
+    const selectedId: string = this.selectedDeviceId;
+    for (let i = 0; i < devices.length; i++) {
+      if (devices[i].deviceId === selectedId) {
+        return devices[i];
       }
     }
     return {

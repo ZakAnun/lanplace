@@ -15,7 +15,7 @@
 </head>
 <body>
   <h1>BlueScopes Privacy Policy</h1>
-  <p><strong>Developer:</strong> Li Minglin<br /><strong>Contact:</strong> linhenji@163.com<br /><strong>Effective date:</strong> 2026-11-14</p>
+  <p><strong>Developer:</strong> Li Minglin<br /><strong>Contact:</strong> linhenji@163.com<br /><strong>Effective date:</strong> 2026-12-13</p>
 
   <h2>1. Introduction</h2>
   <p>BlueScopes is provided by developer Li Minglin. This app has no accounts, no developer backend, and no new servers. Scan, connection, probe, and log results are not uploaded to the developer.</p>
@@ -23,15 +23,18 @@
   <h2>2. Information we process</h2>
   <h3>2.1 Bluetooth</h3>
   <p>When you use Nearby device discovery, this app shows nearby Bluetooth identifiers, names, signal strength, connectable state, and advertisement summaries on this device. This works indoors, outdoors, and in any setting.</p>
+  <p>Bluetooth environment checks and Compare two positions read Bluetooth status and advertised signal strength on this device. Position comparison requires the same continuously advertising device to be measured at positions A and B for about 20 seconds each. Raw RSSI samples are processed only in memory for the current session. When you save a report, only aggregates such as sample count, median, range, and quartiles are stored. Device identifiers, MAC addresses, and raw advertisements are not stored.</p>
   <p>When you tap Connect in the device workbench, this app uses system GATT/BLE to connect to the device you selected, and may read or write characteristics or subscribe to Notify at your request. Connections are user-initiated and never automatic. Connection details and characteristic values stay on this device and are not uploaded.</p>
   <h3>2.2 Local network (mDNS)</h3>
   <p>When you are connected to Wi-Fi, this app uses system mDNS to find services advertised on that LAN and shows the service name, type, IP, and port on this device after they resolve. It does not scan the whole subnet and cannot list every device on the router. Client isolation on public Wi-Fi may limit discovery.</p>
+  <p>Printer discovery records whether an IPP announcement arrived and how many resolutions were pending or failed. Saved reports contain only aggregate counts and step states, not service names, IP addresses, or raw TXT records.</p>
   <p>When you start a port probe or HTTP probe in the LAN workbench, this app sends a TCP connect attempt or an HTTP GET to that device’s resolved LAN IP and port, and shows on this device whether the port is open, the HTTP status, and a truncated body preview. Probes run only when you start them, do not scan the whole subnet, and are not uploaded.</p>
   <h3>2.3 Wi-Fi</h3>
   <p>This app may read the name (SSID) of the Wi-Fi you are connected to and show it on the discovery page, for display only. It is not uploaded.</p>
   <h3>2.4 Storage</h3>
-  <p>When you save a report, the app stores the time, check type, summary, related report and optional note locally. Device identifiers, network names and raw advertisements are not automatically saved. Delete one or all reports in My reports. Only the previewed summary is passed to the system share sheet after your confirmation. Notes are excluded.</p>
-  <p>Scan results are not persisted by default. Workbench session logs stay in memory. Closing or uninstalling the app removes them. You may export log text through the system share sheet; export is user-initiated and the app does not upload it automatically.</p>
+  <p>When you save a report, the app stores the time, check type, summary, permission/adapter/discovery/resolution states, discovery or failure counts, aggregate statistics for positions A and B, related report ID, and an optional note. Reports do not store device identifiers, MAC addresses, Wi-Fi names, IP addresses, raw RSSI samples, raw advertisements, or characteristic values. An optional note may contain personal information you choose to enter.</p>
+  <p>Reports remain in the local database until you delete one, clear all reports, or uninstall the app. The report database is excluded from system backup. Only the previewed summary is passed to the system share sheet after your confirmation. Notes are excluded. Transfer and processing after sharing are governed by the recipient and platform you select.</p>
+  <p>Scan results are not persisted by default. Workbench session logs stay in memory and are removed when the app closes or is uninstalled. Logs may contain device identifiers, LAN addresses, connection states, or characteristic values you explicitly read or write. They are passed to the system share sheet only when you export them and are not uploaded to the developer automatically.</p>
   <p>The emulator or demo mode may show simulated devices.</p>
   <p>You can open this policy in the system browser from the in-app link. There is no third-party analytics or advertising SDK.</p>
 

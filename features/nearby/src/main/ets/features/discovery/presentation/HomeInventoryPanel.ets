@@ -67,9 +67,11 @@ export struct HomeInventoryPanel {
   }
 
   private selectedDevice(): HomeInventoryDevice {
-    for (let i = 0; i < this.devices.length; i++) {
-      if (this.devices[i].deviceKey === this.selectedDeviceKey) {
-        return this.devices[i];
+    const devices: HomeInventoryDevice[] = this.devices;
+    const selectedKey: string = this.selectedDeviceKey;
+    for (let i = 0; i < devices.length; i++) {
+      if (devices[i].deviceKey === selectedKey) {
+        return devices[i];
       }
     }
     return {

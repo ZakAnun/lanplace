@@ -1,4 +1,4 @@
-export const PRIVACY_ACCEPTED_KEY: string = 'privacy_accepted_v4';
+export const PRIVACY_ACCEPTED_KEY: string = 'privacy_accepted_v5';
 export const PREFS_NAME: string = 'bluescopes_prefs';
 export const PRIVACY_POLICY_URL: string = 'https://zakanun.github.io/lanplace/legal/privacy-zh.html';
 export const PRIVACY_POLICY_URL_EN: string = 'https://zakanun.github.io/lanplace/legal/privacy-en.html';

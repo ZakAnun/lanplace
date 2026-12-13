@@ -6,12 +6,13 @@
 
 | 检查 | 结果 |
 | --- | --- |
-| Node / 本地布局 | 27 项和 66 项全部通过 |
+| Node / 本地布局 | 30 项和 66 项全部通过 |
 | SQLite 迁移 | 3 项通过，覆盖 v1→v2、失败回滚和来源解除关联 |
 | Hypium | connectivity 52、nearby 131、diagnostics 9、reports 5、entry 13，合计 210 项通过，失败、错误和忽略均为 0 |
 | 编译 | 5 个 HAR、4 组 HAP 构建成功。使用工作区已有本机签名配置 |
 | CodeLinter | 使用项目 code-linter.json5，default 产品 JSON 结果为空数组 |
 | Hvigor 提示 | 无最低版本、手机不可用或废弃 API 提示。仍有权限和异常处理警告，按文件和位置去重共 58 处 |
+| 隐私文本 | 本应用中英文同意文案和两份中英文政策已覆盖信号测量、结构化报告、删除、共享及备份排除范围。同意版本提升为 v5 |
 | 模拟器主路径 | API 26 Mate 90 Pro。隐私同意、首页、附近设备、蓝牙授权提示和 mock 扫描已自动截图 |
 | 报告流程 | API 26 模拟器通过无 Wi-Fi 打印机检查、保存报告、再检查、前后对比，以及强制停止并重启后的报告读取 |
 
@@ -29,6 +30,7 @@
 - `rtk python3 scripts/verify_device_flows.py` 在在线模拟器上验证报告保存、复查、比较、重启持久化和附近设备入口。
 - 旧 TestAbility UI 套件在启动主应用后会被系统结束，因此默认设备 CI 不再执行它。`RUN_OHOS_TEST=1` 可显式运行旧套件，结果解析器会拒绝非零 `TestFinished-ResultCode`。默认设备 CI 使用独立 UI 自动化验证实际主路径。
 - `RUN_DEVICE_CI=1 rtk bash scripts/verify_ci.sh` 是完整 CI 入口，依次执行工程检查、SQLite、Hypium、CodeLinter、HAR/HAP 构建和设备流程。
+- 线上隐私页目前仍是 2026-11-14 的旧版。提交应用市场前必须部署本地 `legal/` 页面到 GitHub Pages，并确认中英文线上内容与 v5 同意文案一致。
 - diagnostics、reports、nearby 的 presentation 不再直接导入 data。reports 已拆为 domain、data、presentation，并由 entry 组装具体仓储。
 - 依赖检查器现在阻断未分层功能文件、presentation→data 和 domain→data 依赖，同时允许 presentation 使用公开值类型和本地化契约。
 

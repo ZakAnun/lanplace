@@ -290,7 +290,7 @@ ok(
 );
 ok(
   'privacy consent lists bluetooth purpose',
-  stringValue(strings, 'privacy_dialog_body').includes('蓝牙权限用于扫描并在您主动操作时连接周围蓝牙设备')
+  stringValue(strings, 'privacy_dialog_body').includes('蓝牙权限用于扫描、测量信号并在您主动操作时连接周围蓝牙设备')
 );
 ok(
   'en_US bluetooth reason tells purpose',

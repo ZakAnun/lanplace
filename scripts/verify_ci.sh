@@ -20,11 +20,7 @@ rtk node "$STUDIO/plugins/codelinter/run/index.js" \
   -o "$LINT_REPORT" \
   -e error \
   .
-if [[ "$(tr -d '[:space:]' < "$LINT_REPORT")" != "[]" ]]; then
-  echo "CodeLinter reported errors" >&2
-  cat "$LINT_REPORT" >&2
-  exit 1
-fi
+node scripts/lint-report.mjs "$LINT_REPORT"
 
 if [[ "${RUN_DEVICE_CI:-0}" == "1" ]]; then
   echo "==> 设备 CI"
