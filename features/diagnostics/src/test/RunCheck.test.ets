@@ -27,16 +27,20 @@ class FakeClock implements Clock {
 
 class FakeSource implements CheckSource {
   starts: boolean = true;
+  ready: CheckState = CheckState.Passed;
+  progress: (pending: number, failed: number) => void = () => {};
   stops: number = 0;
   sample: (id: string, rssi: number) => void = () => {};
   fail: () => void = () => {};
 
   async prepare(kind: string): Promise<CheckState> {
-    return CheckState.Passed;
+    return this.ready;
   }
 
   start(kind: string, devices: (list: ScannedDevice[]) => void, ipp: (count: number) => void,
-    sample: (id: string, rssi: number) => void, failed: () => void): boolean {
+    sample: (id: string, rssi: number) => void, failed: () => void,
+    progress?: (pending: number, failed: number) => void): boolean {
+    this.progress = progress ?? (() => {});
     this.sample = sample;
     this.fail = failed;
     return this.starts;
@@ -49,6 +53,39 @@ class FakeSource implements CheckSource {
 
 export default function runCheckTest(): void {
   describe('RunCheck', () => {
+    it('distinguishesIppResolutionFailureTimeoutAndEmpty', 0, async () => {
+      const clock = new FakeClock();
+      const source = new FakeSource();
+      const vm = new DiagnosticsViewModel(clock);
+      await vm.run('ipp', source);
+      source.progress(0, 1);
+      clock.advance(10000);
+      expect(vm.state).assertEqual(CheckState.Unresolved);
+      expect(vm.result?.metrics.failed).assertEqual(1);
+      const stale = source.progress;
+      await vm.run('ipp', source);
+      source.progress(1, 0);
+      clock.advance(10000);
+      expect(vm.state).assertEqual(CheckState.Timeout);
+      await vm.run('ipp', source);
+      stale(0, 3);
+      clock.advance(10000);
+      expect(vm.state).assertEqual(CheckState.Empty);
+      expect(vm.result?.metrics.steps.resolution).assertEqual(CheckState.NotRun);
+    });
+    it('neverReportsDeniedOrUnknownAsSuccess', 0, async () => {
+      const clock = new FakeClock();
+      const source = new FakeSource();
+      const vm = new DiagnosticsViewModel(clock);
+      source.ready = CheckState.Denied;
+      await vm.run('ble', source);
+      expect(vm.result?.metrics.steps.permission).assertEqual(CheckState.Denied);
+      expect(vm.result?.metrics.steps.discovery).assertEqual(CheckState.NotRun);
+      source.ready = CheckState.Unknown;
+      await vm.run('ipp', source);
+      expect(vm.result?.metrics.steps.adapter).assertEqual(CheckState.Unknown);
+      expect(vm.result?.metrics.steps.discovery).assertEqual(CheckState.NotRun);
+    });
     it('distinguishesEmptyFromFailedStartAndPreservesResultDuringRetry', 0, async () => {
       const clock = new FakeClock();
       const source = new FakeSource();
@@ -62,6 +99,7 @@ export default function runCheckTest(): void {
       expect(vm.result?.state).assertEqual(CheckState.Empty);
       await retry;
       expect(vm.state).assertEqual(CheckState.Failed);
+      expect(vm.previous?.state).assertEqual(CheckState.Empty);
       expect(vm.result?.metrics.count === undefined).assertTrue();
     });
     it('timesOutPreparationAndIgnoresLateSuccess', 0, async () => {

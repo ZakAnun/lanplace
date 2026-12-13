@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit';
-import { BleScanCoordinator, ScanUiLabels } from 'connectivity';
+import { BleScanCoordinator, ScanUiLabels, LanDiscoveredDevice, DeviceLinkState, formatLanExtraLine } from 'connectivity';
 import { HomeInventoryCoordinator } from '../data/HomeInventoryCoordinator';
-import { HomeInventoryDevice } from '../domain/HomeInventoryDevice';
+import { HomeInventoryDevice, InventoryDeviceKind } from '../domain/HomeInventoryDevice';
 import { ScanFilter, ScanFilterHolder } from '../../advert/domain/ScanFilter';
 
 export enum InventoryUiPhase {
@@ -30,7 +30,25 @@ export class InventoryViewModel {
     this.devices = HomeInventoryCoordinator.snapshotDevices();
   }
 
-  static find(key: string): HomeInventoryDevice | undefined {
+  private selectedPrinter?: HomeInventoryDevice;
+
+  selectPrinter(device: LanDiscoveredDevice): void {
+    this.selectedPrinter = {
+      deviceKey: device.deviceKey, displayName: device.displayName, kind: InventoryDeviceKind.Lan,
+      detailLine: device.hostAddress + ':' + device.port,
+      extraLine: formatLanExtraLine(device.serviceTypes, device.txtLine),
+      rssi: 0, linkState: DeviceLinkState.Discovered
+    };
+  }
+
+  clearPrinter(): void {
+    this.selectedPrinter = undefined;
+  }
+
+  find(key: string): HomeInventoryDevice | undefined {
+    if (this.selectedPrinter?.deviceKey === key) {
+      return this.selectedPrinter;
+    }
     return HomeInventoryCoordinator.snapshotDevices().find((item: HomeInventoryDevice) => item.deviceKey === key);
   }
 

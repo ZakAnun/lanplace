@@ -1,3 +1,4 @@
+import { PrinterResult } from '../domain/DiagnosticRepository';
 import { CheckState, PositionStats, ReportDraft } from 'foundation';
 import { ScannedDevice } from 'connectivity';
 import { CheckSource, CheckRepository } from '../data/CheckRepository';
@@ -7,11 +8,13 @@ import { RunCheck, Clock, SystemClock, CheckResult } from '../domain/RunCheck';
 export class DiagnosticsViewModel {
   @Trace running: boolean = false;
   @Trace preparing: boolean = false;
+  @Trace printers: PrinterResult[] = [];
   @Trace devices: ScannedDevice[] = [];
   @Trace target: string = '';
   @Trace name: string = '';
   @Trace first: PositionStats | undefined = undefined;
   @Trace state: CheckState = CheckState.NotRun;
+  @Trace previous: CheckResult | undefined = undefined;
   @Trace result: CheckResult | undefined = undefined;
   private current?: RunCheck;
   private clock: Clock;
@@ -22,6 +25,7 @@ export class DiagnosticsViewModel {
 
   select(target: string, name: string): void {
     this.cancel();
+    this.previous = undefined;
     this.target = target;
     this.name = name;
     this.state = CheckState.NotRun;
@@ -49,7 +53,9 @@ export class DiagnosticsViewModel {
     this.running = true;
     this.preparing = true;
     this.devices = [];
+    this.printers = [];
     await attempt.execute(kind, this.target, this.first, {
+      printers: (rows: PrinterResult[]) => { this.printers = rows; },
       started: () => { this.preparing = false; },
       devices: (list: ScannedDevice[]) => { this.devices = list; },
       done: (result: CheckResult) => {
@@ -62,6 +68,7 @@ export class DiagnosticsViewModel {
           this.first = a;
           this.result = undefined;
         } else {
+          this.previous = this.result;
           this.result = result;
         }
       }

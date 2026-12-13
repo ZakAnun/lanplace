@@ -139,6 +139,22 @@
     {
       "name": "diagnostics_previous",
       "value": "上次检查结果"
+    },
+    {
+      "name": "diagnostics_settings",
+      "value": "去设置"
+    },
+    {
+      "name": "diagnostics_ipp_partial",
+      "value": "收到 IPP 广播。已解析地址数 "
+    },
+    {
+      "name": "diagnostics_ipp_failed",
+      "value": "，解析失败 "
+    },
+    {
+      "name": "diagnostics_ipp_pending",
+      "value": "，超时 "
     }
   ]
 }

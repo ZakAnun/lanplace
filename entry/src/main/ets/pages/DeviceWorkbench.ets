@@ -7,6 +7,7 @@ import {
 
 @Component
 export struct DeviceWorkbench {
+  model: InventoryViewModel = new InventoryViewModel();
   paths: NavPathStack = new NavPathStack();
   target: string = '';
   @State deviceKey: string = '';
@@ -22,7 +23,7 @@ export struct DeviceWorkbench {
   }
 
   private resolveDeviceMeta(): void {
-    const item = InventoryViewModel.find(this.deviceKey);
+    const item = this.model.find(this.deviceKey);
     if (!item) {
       this.deviceKey = '';
       this.getUIContext().getPromptAction().showToast({ message: $r('app.string.tools_stale') });

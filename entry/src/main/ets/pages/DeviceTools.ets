@@ -1,3 +1,4 @@
+import { InventoryViewModel } from 'nearby';
 import { common } from '@kit.AbilityKit';
 import { DiagnosticsPanel } from 'diagnostics';
 import { ReportsPanel, saveReport } from 'reports';
@@ -12,6 +13,7 @@ export interface ToolRoute {
 
 @Component
 export struct DeviceTools {
+  model: InventoryViewModel = new InventoryViewModel();
   paths: NavPathStack = new NavPathStack();
   route: ToolRoute = { kind: 'menu' };
   @Prop active: boolean = true;
@@ -19,6 +21,7 @@ export struct DeviceTools {
   private saving: boolean = false;
 
   aboutToDisappear(): void {
+    this.model.clearPrinter();
     this.source?.stop();
     this.source = undefined;
   }
@@ -97,6 +100,13 @@ export struct DeviceTools {
             english: this.context().config.language?.startsWith('en') ?? false,
             active: this.active,
             source: this.source,
+            onPrinter: (key: string) => {
+              const device = this.source?.printer(key);
+              if (device) {
+                this.model.selectPrinter(device);
+                this.paths.pushPathByName('workbench', key);
+              }
+            },
             onSave: (draft: ReportDraft) => { this.save(draft); }
           })
         }

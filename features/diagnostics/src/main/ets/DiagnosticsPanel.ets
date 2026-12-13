@@ -1,3 +1,5 @@
+import { CheckResult } from './domain/RunCheck';
+import { PrinterResult } from './domain/DiagnosticRepository';
 import { CheckState, ReportDraft } from 'foundation';
 import { ScannedDevice } from 'connectivity';
 import { compareSignal, describeSignal } from './domain/Signal';
@@ -10,6 +12,10 @@ export struct DiagnosticsPanel {
   @Param kind: string = 'ble';
   @Param active: boolean = true;
   @Param source: CheckSource | undefined = undefined;
+  @Event onPrinter: (key: string) => void = () => {};
+  @Local opening: boolean = false;
+  private refreshAfterSettings: boolean = false;
+  private alive: boolean = true;
   @Event onSave: (draft: ReportDraft) => void = () => {};
   @Local vm: DiagnosticsViewModel = new DiagnosticsViewModel();
   @Local note: string = '';
@@ -18,10 +24,35 @@ export struct DiagnosticsPanel {
   private visibilityChanged(): void {
     if (!this.active) {
       this.vm.cancel();
+    } else if (this.refreshAfterSettings) {
+      this.refreshAfterSettings = false;
+      this.run();
+    }
+  }
+
+  private async settings(): Promise<void> {
+    if (!this.source?.settings || this.opening || this.vm.running) {
+      return;
+    }
+    this.opening = true;
+    try {
+      const granted = await this.source.settings();
+      if (granted && this.alive) {
+        if (this.active) {
+          this.run();
+        } else {
+          this.refreshAfterSettings = true;
+        }
+      }
+    } catch (_) {
+      this.getUIContext().getPromptAction().showToast({ message: $r('app.string.diagnostics_unknown') });
+    } finally {
+      this.opening = false;
     }
   }
 
   aboutToDisappear(): void {
+    this.alive = false;
     this.vm.cancel();
   }
 
@@ -56,10 +87,15 @@ export struct DiagnosticsPanel {
       this.vm.name + this.label($r('app.string.diagnostics_move_a')) : '';
   }
 
-  private summary(): string {
-    const result = this.vm.result;
+  private summary(result: CheckResult | undefined = this.vm.result): string {
     if (!result) {
       return '';
+    }
+    if (result.metrics.steps.resolution === CheckState.Timeout ||
+      result.metrics.steps.resolution === CheckState.Unresolved) {
+      return this.label($r('app.string.diagnostics_ipp_partial')) + (result.metrics.count ?? 0) +
+        this.label($r('app.string.diagnostics_ipp_failed')) + (result.metrics.failed ?? 0) +
+        this.label($r('app.string.diagnostics_ipp_pending')) + (result.metrics.pending ?? 0);
     }
     switch (result.state) {
       case CheckState.Denied:
@@ -124,7 +160,20 @@ export struct DiagnosticsPanel {
           })
         }
         if (this.vm.result) {
+          if (this.vm.previous && this.vm.state !== CheckState.Cancelled) {
+            Text(this.label($r('app.string.diagnostics_previous')) + ' · ' + this.summary(this.vm.previous))
+              .fontSize(14).width('100%')
+          }
           Text(this.summary()).fontSize(18).width('100%')
+          if (this.vm.result.state === CheckState.Denied) {
+            Button($r('app.string.diagnostics_settings')).enabled(!this.opening).onClick(() => this.settings())
+          }
+          if (this.kind === 'ipp') {
+            ForEach(this.vm.printers, (row: PrinterResult) => {
+              Button(row.name + ' · ' + new Date(row.seenAt).toLocaleTimeString() + ' ›')
+                .onClick(() => this.onPrinter(row.key))
+            }, (row: PrinterResult) => row.key)
+          }
           if (this.kind !== 'signal' || this.vm.target) {
             TextInput({ placeholder: this.label($r('app.string.diagnostics_note')), text: this.note })
               .maxLength(120).onChange((value: string) => { this.note = value; })

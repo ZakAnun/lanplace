@@ -1,6 +1,6 @@
 import { CheckMetrics, CheckState, CheckKind, PositionStats } from 'foundation';
 import { ScannedDevice } from 'connectivity';
-import { DiagnosticRepository } from './DiagnosticRepository';
+import { DiagnosticRepository, PrinterResult } from './DiagnosticRepository';
 import { SignalMeasurement } from './Signal';
 
 export interface Clock {
@@ -22,6 +22,7 @@ export interface CheckResult {
 }
 
 export interface CheckEvents {
+  printers: (rows: PrinterResult[]) => void;
   started: () => void;
   devices: (list: ScannedDevice[]) => void;
   done: (result: CheckResult) => void;
@@ -89,6 +90,8 @@ export class RunCheck {
         return;
       }
       let count = 0;
+      let pending = 0;
+      let unresolved = 0;
       const failed = (): void => {
         if (!this.closed) {
           steps.discovery = CheckState.Failed;
@@ -102,6 +105,17 @@ export class RunCheck {
             if (kind === CheckKind.Signal) {
               events.devices(list);
             }
+          }
+        },
+        progress: (waiting: number, failedCount: number) => {
+          if (!this.closed) {
+            pending = waiting;
+            unresolved = failedCount;
+          }
+        },
+        printers: (rows: PrinterResult[]) => {
+          if (!this.closed) {
+            events.printers(rows);
           }
         },
         ipp: (n: number) => {
@@ -135,8 +149,16 @@ export class RunCheck {
         } else {
           this.metrics.count = count;
           steps.discovery = count > 0 ? CheckState.Passed : CheckState.Empty;
-          if (printer && count > 0) {
-            steps.resolution = CheckState.Passed;
+          if (printer) {
+            this.metrics.failed = unresolved;
+            this.metrics.pending = pending;
+            if (pending > 0 || unresolved > 0) {
+              steps.discovery = CheckState.Passed;
+              steps.resolution = pending > 0 ? CheckState.Timeout : CheckState.Unresolved;
+              finish(steps.resolution);
+              return;
+            }
+            steps.resolution = count > 0 ? CheckState.Passed : CheckState.NotRun;
           }
         }
         finish(steps.discovery);

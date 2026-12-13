@@ -139,6 +139,22 @@
     {
       "name": "diagnostics_previous",
       "value": "Previous result"
+    },
+    {
+      "name": "diagnostics_settings",
+      "value": "Open settings"
+    },
+    {
+      "name": "diagnostics_ipp_partial",
+      "value": "IPP announced. Addresses resolved: "
+    },
+    {
+      "name": "diagnostics_ipp_failed",
+      "value": "; failed: "
+    },
+    {
+      "name": "diagnostics_ipp_pending",
+      "value": "; timed out: "
     }
   ]
 }

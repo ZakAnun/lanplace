@@ -4,6 +4,7 @@ import { DeviceWorkbench } from './DeviceWorkbench';
 import { privacyPolicyUrlForLanguage } from '../shared/platform/Constants';
 import { PrivacyConsentHelper } from '../shared/platform/PrivacyConsentHelper';
 import {
+  InventoryViewModel,
   BleDiscoveryRadar,
   computeRadarCanvasSize,
   isLandscapeLayout,
@@ -19,6 +20,7 @@ import { PromptAction } from '@kit.ArkUI';
 @Component
 struct Home {
   @State foreground: boolean = true;
+  private workbenchModel: InventoryViewModel = new InventoryViewModel();
   private paths: NavPathStack = new NavPathStack();
   @State inventoryVisible: boolean = false;
   @State radarActive: boolean = true;
@@ -216,11 +218,11 @@ struct Home {
   destination(name: string, param: Object) {
     NavDestination() {
       if (name === 'tools') {
-        DeviceTools({ paths: this.paths, route: param as ToolRoute, active: this.foreground })
+        DeviceTools({ model: this.workbenchModel, paths: this.paths, route: param as ToolRoute, active: this.foreground })
       } else if (name === 'inventory') {
         HomeInventory({ paths: this.paths, active: this.inventoryVisible && this.foreground })
       } else if (name === 'workbench') {
-        DeviceWorkbench({ paths: this.paths, target: param as string })
+        DeviceWorkbench({ model: this.workbenchModel, paths: this.paths, target: param as string })
       }
     }
     .title(name === 'tools' ? this.toolTitle(param as ToolRoute) : '')
