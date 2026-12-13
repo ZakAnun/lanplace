@@ -1,5 +1,5 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { compareSignal, signalStats } from '../main/ets/Signal';
+import { compareSignal, signalStats } from '../main/ets/domain/Signal';
 
 export default function diagnosticsTest(): void {
   describe('Diagnostics', () => {

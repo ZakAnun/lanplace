@@ -1,13 +1,8 @@
-import { ReportDraft } from 'foundation';
+import { CheckState, ReportDraft } from 'foundation';
 import { ScannedDevice } from 'connectivity';
-import { compareSignal, describeSignal, signalStats, SignalStats } from './Signal';
-
-export interface CheckSource {
-  prepare(kind: string): Promise<string>;
-  start(kind: string, devices: (list: ScannedDevice[]) => void, ipp: (count: number) => void,
-    sample: (id: string, rssi: number) => void, failed: () => void): boolean;
-  stop(): void;
-}
+import { compareSignal, describeSignal } from './domain/Signal';
+import { CheckSource } from './data/CheckRepository';
+import { DiagnosticsViewModel } from './presentation/DiagnosticsViewModel';
 
 @ComponentV2
 export struct DiagnosticsPanel {
@@ -16,130 +11,84 @@ export struct DiagnosticsPanel {
   @Param active: boolean = true;
   @Param source: CheckSource | undefined = undefined;
   @Event onSave: (draft: ReportDraft) => void = () => {};
-  @Local running: boolean = false;
-  @Local status: string = '';
-  @Local result: string = '';
-  @Local devices: ScannedDevice[] = [];
-  @Local target: string = '';
-  @Local first: SignalStats | undefined = undefined;
+  @Local vm: DiagnosticsViewModel = new DiagnosticsViewModel();
   @Local note: string = '';
-  private timer: number = -1;
-  private generation: number = 0;
-  private captured: number = 0;
 
   @Monitor('active')
   private visibilityChanged(): void {
-    if (!this.active && this.running) {
-      this.cancel();
+    if (!this.active) {
+      this.vm.cancel();
     }
   }
 
   aboutToDisappear(): void {
-    this.cancel();
+    this.vm.cancel();
   }
 
-  private cancel(): void {
-    this.generation++;
-    clearTimeout(this.timer);
-    this.source?.stop();
-    this.running = false;
-    this.status = this.label($r('app.string.diagnostics_interrupted'));
-  }
-
-  private finish(text: string): void {
-    clearTimeout(this.timer);
-    this.generation++;
-    this.source?.stop();
-    this.running = false;
-    this.status = '';
-    this.captured = Date.now();
-    this.result = text;
-  }
-
-  private async run(): Promise<void> {
-    if (this.running || !this.active || !this.source) {
-      return;
+  private run(): void {
+    if (this.active && this.source) {
+      this.vm.run(this.kind, this.source);
     }
-    const token = ++this.generation;
-    this.running = true;
-    this.result = '';
-    const measuring = this.kind === 'signal' && this.target.length > 0;
-    this.status = this.label($r('app.string.diagnostics_prepare'));
-    try {
-      const reason = await this.source.prepare(this.kind);
-      if (token !== this.generation) {
-        return;
-      }
-      if (reason) {
-        this.finish(reason);
-        return;
-      }
-      const samples: number[] = [];
-      let count = 0;
-      if (!measuring) {
-        this.devices = [];
-      }
-      const started = this.source.start(this.kind, (list: ScannedDevice[]) => {
-        if (token === this.generation && !measuring) {
-          count = list.length;
-          if (this.kind === 'signal') {
-            this.devices = list;
-          }
-        }
-      }, (n: number) => {
-        if (token === this.generation) {
-          count = n;
-        }
-      }, (id: string, rssi: number) => {
-        if (token === this.generation && measuring && id === this.target) {
-          samples.push(rssi);
-        }
-      }, () => {
-        if (token === this.generation) {
-          this.finish(this.label($r('app.string.diagnostics_failed')));
-        }
-      });
-      if (token !== this.generation) {
-        this.source.stop();
-        return;
-      }
-      if (!started) {
-        this.finish(this.label($r('app.string.diagnostics_failed')));
-        return;
-      }
-      this.status = measuring ? this.label($r('app.string.diagnostics_measuring')) : this.label($r('app.string.diagnostics_waiting'));
-      this.timer = setTimeout(() => {
-        if (token !== this.generation) {
-          return;
-        }
-        if (measuring) {
-          const stats = signalStats(samples);
-          const english = this.english;
-          if (!this.first) {
-            if (stats.count >= 5) {
-              this.first = stats;
-              this.finish('');
-              this.status = describeSignal('A', stats, english) + this.label($r('app.string.diagnostics_move_b'));
-            } else {
-              this.finish(describeSignal('A', stats, english) + this.label($r('app.string.diagnostics_insufficient')));
-            }
-          } else {
-            this.finish(describeSignal('A', this.first, english) + '\n' + describeSignal('B', stats, english) +
-              '\n' + compareSignal(this.first, stats, english));
-          }
-        } else if (this.kind === 'ipp') {
-          this.finish(this.label($r('app.string.diagnostics_wifi')) + (count > 0 ? this.label($r('app.string.diagnostics_resolved')) + count + this.label($r('app.string.diagnostics_addresses')) :
-            this.label($r('app.string.diagnostics_no_ipp'))));
-        } else {
-          this.finish(this.label($r('app.string.diagnostics_enabled')) + (count > 0 ? this.label($r('app.string.diagnostics_found')) + count + this.label($r('app.string.diagnostics_broadcasts')) :
-            this.label($r('app.string.diagnostics_none'))));
-        }
-      }, measuring ? 20000 : 10000);
-    } catch (_) {
-      if (token === this.generation) {
-        this.finish(this.label($r('app.string.diagnostics_incomplete')));
-      }
+  }
+
+  private save(): void {
+    const draft = this.vm.draft(this.summary(), this.note);
+    if (draft) {
+      this.onSave(draft);
     }
+  }
+
+  private status(): string {
+    if (this.vm.preparing) {
+      return this.label($r('app.string.diagnostics_prepare'));
+    }
+    if (this.vm.running) {
+      return this.vm.target ? this.label($r('app.string.diagnostics_measuring')) :
+        this.label($r('app.string.diagnostics_waiting'));
+    }
+    if (this.vm.state === CheckState.Cancelled) {
+      return this.label($r('app.string.diagnostics_interrupted'));
+    }
+    if (this.vm.first && !this.vm.result) {
+      return describeSignal('A', this.vm.first, this.english) + this.label($r('app.string.diagnostics_move_b'));
+    }
+    return this.vm.target && !this.vm.result ? this.label($r('app.string.diagnostics_selected')) +
+      this.vm.name + this.label($r('app.string.diagnostics_move_a')) : '';
+  }
+
+  private summary(): string {
+    const result = this.vm.result;
+    if (!result) {
+      return '';
+    }
+    switch (result.state) {
+      case CheckState.Denied:
+        return this.label($r('app.string.diagnostics_denied'));
+      case CheckState.Disabled:
+        return result.kind === 'ipp' ? this.label($r('app.string.diagnostics_wifi_off')) :
+          this.label($r('app.string.diagnostics_disabled'));
+      case CheckState.Unknown:
+        return this.label($r('app.string.diagnostics_unknown'));
+      case CheckState.Timeout:
+        return this.label($r('app.string.diagnostics_timeout'));
+      case CheckState.Failed:
+        return this.label($r('app.string.diagnostics_failed'));
+    }
+    const a = result.metrics.positionA;
+    const b = result.metrics.positionB;
+    if (a) {
+      return describeSignal('A', a, this.english) + (b ? '\n' + describeSignal('B', b, this.english) +
+        '\n' + compareSignal(a, b, this.english) : this.label($r('app.string.diagnostics_insufficient')));
+    }
+    const count = result.metrics.count ?? 0;
+    if (result.kind === 'ipp') {
+      return this.label($r('app.string.diagnostics_wifi')) + (count > 0 ?
+        this.label($r('app.string.diagnostics_resolved')) + count + this.label($r('app.string.diagnostics_addresses')) :
+        this.label($r('app.string.diagnostics_no_ipp')));
+    }
+    return this.label($r('app.string.diagnostics_enabled')) + (count > 0 ?
+      this.label($r('app.string.diagnostics_found')) + count + this.label($r('app.string.diagnostics_broadcasts')) :
+      this.label($r('app.string.diagnostics_none')));
   }
 
   private label(resource: Resource): string {
@@ -154,39 +103,38 @@ export struct DiagnosticsPanel {
     Column({ space: 16 }) {
       Text(this.kind === 'signal' ? this.label($r('app.string.diagnostics_signal_hint')) :
         this.kind === 'ipp' ? this.label($r('app.string.diagnostics_ipp_hint')) : this.label($r('app.string.diagnostics_ble_hint')))
-      if (this.status) {
-        Text(this.status)
+      if (this.status()) {
+        Text(this.status())
       }
-      if (this.running) {
-        Button(this.label($r('app.string.diagnostics_stop'))).onClick(() => this.cancel())
+      if (this.vm.result && (this.vm.running || this.vm.state === CheckState.Cancelled)) {
+        Text(this.label($r('app.string.diagnostics_previous')))
+      }
+      if (this.vm.running) {
+        if (this.vm.result) {
+          Text(this.summary())
+        }
+        Button(this.label($r('app.string.diagnostics_stop'))).onClick(() => this.vm.cancel())
       } else {
-        Button(this.kind !== 'signal' ? this.label($r('app.string.diagnostics_start')) : !this.target ? this.label($r('app.string.diagnostics_search')) : this.first ? this.label($r('app.string.diagnostics_b')) : this.label($r('app.string.diagnostics_a')))
+        Button(this.kind !== 'signal' ? this.label($r('app.string.diagnostics_start')) : !this.vm.target ? this.label($r('app.string.diagnostics_search')) : this.vm.first ? this.label($r('app.string.diagnostics_b')) : this.label($r('app.string.diagnostics_a')))
           .onClick(() => this.run())
-        if (this.kind === 'signal' && this.target) {
+        if (this.kind === 'signal' && this.vm.target) {
           Button(this.label($r('app.string.diagnostics_reset'))).onClick(() => {
-            this.target = '';
-            this.first = undefined;
-            this.result = '';
-            this.status = '';
-            this.devices = [];
+            this.vm.select('', '');
+            this.note = '';
           })
         }
-        if (this.result) {
-          Text(this.result).fontSize(18).width('100%')
-          if (this.kind !== 'signal' || this.target) {
+        if (this.vm.result) {
+          Text(this.summary()).fontSize(18).width('100%')
+          if (this.kind !== 'signal' || this.vm.target) {
             TextInput({ placeholder: this.label($r('app.string.diagnostics_note')), text: this.note })
               .maxLength(120).onChange((value: string) => { this.note = value; })
-            Button(this.label($r('app.string.diagnostics_save'))).onClick(() => this.onSave({
-              kind: this.kind, createdAt: this.captured, summary: this.result, note: this.note
-            }))
+            Button(this.label($r('app.string.diagnostics_save'))).onClick(() => this.save())
           }
         }
-        if (this.kind === 'signal' && !this.target) {
-          ForEach(this.devices, (device: ScannedDevice) => {
+        if (this.kind === 'signal' && !this.vm.target) {
+          ForEach(this.vm.devices, (device: ScannedDevice) => {
             Button(device.displayName + ' · ' + device.rssi + ' dBm').onClick(() => {
-              this.target = device.deviceId;
-              this.status = this.label($r('app.string.diagnostics_selected')) + device.displayName + this.label($r('app.string.diagnostics_move_a'));
-              this.result = '';
+              this.vm.select(device.deviceId, device.displayName);
             })
           }, (device: ScannedDevice) => device.deviceId)
         }

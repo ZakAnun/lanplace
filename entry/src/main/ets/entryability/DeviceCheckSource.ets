@@ -1,3 +1,4 @@
+import { CheckKind, CheckState } from 'foundation';
 import {
   ScanSession,
   ScanOwner,
@@ -32,18 +33,22 @@ export class DeviceCheckSource implements CheckSource {
     }
   }
 
-  async prepare(kind: string): Promise<string> {
-    if (kind === 'ipp') {
-      return WifiNetworkHelper.isWifiLinked() ? '' : this.context.resourceManager.getStringSync($r('app.string.tools_no_wifi').id);
-    }
-    if (!await PermissionHelper.hasBluetoothPermission(this.context)) {
-      const result = await PermissionHelper.requestBluetoothPermission(this.context);
-      if (!result.granted) {
-        return this.context.resourceManager.getStringSync($r('app.string.tools_denied').id);
+  async prepare(kind: string): Promise<CheckState> {
+    try {
+      if (kind === CheckKind.Printer) {
+        return WifiNetworkHelper.isWifiLinked() ? CheckState.Passed : CheckState.Disabled;
       }
+      if (!await PermissionHelper.hasBluetoothPermission(this.context)) {
+        const result = await PermissionHelper.requestBluetoothPermission(this.context);
+        if (!result.granted) {
+          return CheckState.Denied;
+        }
+      }
+      ScanUiLabels.load(this.context);
+      return BluetoothHelper.isEnabled() ? CheckState.Passed : CheckState.Disabled;
+    } catch (_) {
+      return CheckState.Unknown;
     }
-    ScanUiLabels.load(this.context);
-    return BluetoothHelper.isEnabled() ? '' : this.context.resourceManager.getStringSync($r('app.string.tools_off').id);
   }
 
   start(kind: string, devices: (list: ScannedDevice[]) => void, ipp: (count: number) => void,
@@ -52,7 +57,7 @@ export class DeviceCheckSource implements CheckSource {
     if (!owner) {
       return false;
     }
-    const printer = kind === 'ipp';
+    const printer = kind === CheckKind.Printer;
     const request: ScanRequest = {
       start: (dispatch: (write: () => void) => void): boolean => {
         if (printer) {
@@ -63,7 +68,7 @@ export class DeviceCheckSource implements CheckSource {
         return BleScanService.start((list: ScannedDevice[]) => dispatch(() => devices(list)),
           undefined, (id: string, rssi: number) => dispatch(() => sample(id, rssi)));
       },
-      // DiagnosticsPanel owns the measurement window and stops this handle on finish.
+      // RunCheck owns the measurement window and stops this handle on finish.
       schedule: (): () => void => () => {},
       stop: () => {
         if (printer) {

@@ -115,6 +115,30 @@
     {
       "name": "diagnostics_move_a",
       "value": "，请移到位置 A。"
+    },
+    {
+      "name": "diagnostics_denied",
+      "value": "蓝牙权限未授予，请在设置中允许后重试。"
+    },
+    {
+      "name": "diagnostics_disabled",
+      "value": "请开启蓝牙后重试。"
+    },
+    {
+      "name": "diagnostics_wifi_off",
+      "value": "请连接 Wi-Fi 后重试。"
+    },
+    {
+      "name": "diagnostics_unknown",
+      "value": "无法确认权限或连接状态，请检查系统设置后重试。"
+    },
+    {
+      "name": "diagnostics_timeout",
+      "value": "等待检查条件超时，请重试。"
+    },
+    {
+      "name": "diagnostics_previous",
+      "value": "上次检查结果"
     }
   ]
 }

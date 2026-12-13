@@ -115,6 +115,30 @@
     {
       "name": "diagnostics_move_a",
       "value": ". Move to position A."
+    },
+    {
+      "name": "diagnostics_denied",
+      "value": "Allow Bluetooth access in Settings and retry."
+    },
+    {
+      "name": "diagnostics_disabled",
+      "value": "Turn on Bluetooth and retry."
+    },
+    {
+      "name": "diagnostics_wifi_off",
+      "value": "Connect to Wi-Fi and retry."
+    },
+    {
+      "name": "diagnostics_unknown",
+      "value": "Could not verify permissions or connection. Check Settings and retry."
+    },
+    {
+      "name": "diagnostics_timeout",
+      "value": "Timed out checking requirements. Retry."
+    },
+    {
+      "name": "diagnostics_previous",
+      "value": "Previous result"
     }
   ]
 }
