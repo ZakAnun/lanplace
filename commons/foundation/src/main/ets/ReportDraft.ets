@@ -43,6 +43,8 @@ export interface PositionStats {
 
 /** Only aggregate facts may cross the reporting boundary. */
 export interface CheckMetrics {
+  /** Version of the serialized aggregate payload, independent of the RDB schema. */
+  schemaVersion: number;
   steps: CheckSteps;
   count?: number;
   pending?: number;

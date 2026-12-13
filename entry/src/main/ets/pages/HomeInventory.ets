@@ -18,6 +18,7 @@ import { PromptAction } from '@kit.ArkUI';
 
 @Component
 export struct HomeInventory {
+  @State model: InventoryViewModel = new InventoryViewModel();
   paths: NavPathStack = new NavPathStack();
   @Prop @Watch('visibilityChanged') active: boolean = true;
 
@@ -28,7 +29,6 @@ export struct HomeInventory {
       this.pauseInventory();
     }
   }
-  @State private model: InventoryViewModel = new InventoryViewModel();
   @State radarActive: boolean = true;
   @State wifiSsid: string = '';
   @State filterUuid: string = '';

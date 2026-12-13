@@ -35,6 +35,7 @@ export class RunCheck {
   private closed: boolean = false;
   private clear: () => void = () => {};
   private metrics: CheckMetrics = {
+    schemaVersion: 1,
     steps: { permission: CheckState.NotRun, adapter: CheckState.NotRun,
       discovery: CheckState.NotRun, resolution: CheckState.NotRun }
   };

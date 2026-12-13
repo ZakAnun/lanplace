@@ -1,7 +1,7 @@
 import { describe, it, expect } from '@ohos/hypium';
-import { reportPreview } from '../main/ets/Report';
-import { validateReportVersion } from '../main/ets/ReportStore';
-import { encodeMetrics, decodeMetrics, delta } from "../main/ets/Metrics";
+import { reportPreview } from '../main/ets/domain/Report';
+import { validateReportVersion } from '../main/ets/data/ReportStore';
+import { encodeMetrics, decodeMetrics, delta } from '../main/ets/domain/Metrics';
 import { ReportDraft, CheckKind, CheckMetrics, CheckState } from 'foundation';
 
 export default function reportsTest() {
@@ -14,6 +14,7 @@ export default function reportsTest() {
     });
     it('validatesAggregatesAndFallsBackForDamagedOrLegacyRows', 0, () => {
       const metrics: CheckMetrics = {
+        schemaVersion: 1,
         steps: { permission: CheckState.Passed, adapter: CheckState.Disabled,
           discovery: CheckState.NotRun, resolution: CheckState.NotRun }, count: 0
       };
@@ -30,6 +31,17 @@ export default function reportsTest() {
         rejected = true;
       }
       expect(rejected).assertTrue();
+    });
+    it('stampsCurrentMetricSchemaAndUpgradesLegacyPayloadInMemory', 0, () => {
+      const metrics: CheckMetrics = {
+        schemaVersion: 1,
+        steps: { permission: CheckState.Passed, adapter: CheckState.Passed,
+          discovery: CheckState.Empty, resolution: CheckState.NotRun }, count: 0
+      };
+      expect(decodeMetrics(encodeMetrics(metrics))?.schemaVersion).assertEqual(1);
+      const legacy = '{"steps":{"permission":"passed","adapter":"passed",' +
+        '"discovery":"empty","resolution":"notRun"},"count":0}';
+      expect(decodeMetrics(legacy)?.schemaVersion).assertEqual(1);
     });
     it('showsSignedChangesWithoutInventingLegacyValues', 0, () => {
       expect(delta(0, 3)).assertEqual('0 → 3 (+3)');

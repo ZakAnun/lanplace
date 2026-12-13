@@ -5,6 +5,7 @@ import { privacyPolicyUrlForLanguage } from '../shared/platform/Constants';
 import { PrivacyConsentHelper } from '../shared/platform/PrivacyConsentHelper';
 import {
   InventoryViewModel,
+  InventoryCoordinatorRepository,
   BleDiscoveryRadar,
   computeRadarCanvasSize,
   isLandscapeLayout,
@@ -46,6 +47,7 @@ struct Home {
 
   aboutToAppear(): void {
     const context = this.abilityContext();
+    this.workbenchModel.configure(new InventoryCoordinatorRepository(context));
     this.privacyDialogController = new CustomDialogController({
       builder: PrivacyConsentDialog({
         onAgree: () => {
@@ -220,7 +222,8 @@ struct Home {
       if (name === 'tools') {
         DeviceTools({ model: this.workbenchModel, paths: this.paths, route: param as ToolRoute, active: this.foreground })
       } else if (name === 'inventory') {
-        HomeInventory({ paths: this.paths, active: this.inventoryVisible && this.foreground })
+        HomeInventory({ model: this.workbenchModel, paths: this.paths,
+          active: this.inventoryVisible && this.foreground })
       } else if (name === 'workbench') {
         DeviceWorkbench({ model: this.workbenchModel, paths: this.paths, target: param as string })
       }

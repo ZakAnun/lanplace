@@ -1,9 +1,9 @@
 import { common } from '@kit.AbilityKit';
 import { relationalStore } from '@kit.ArkData';
 import { parseCheckKind, ReportDraft } from 'foundation';
-import { Report } from './Report';
+import { Report } from '../domain/Report';
 
-import { encodeMetrics, decodeMetrics } from './Metrics';
+import { encodeMetrics, decodeMetrics } from '../domain/Metrics';
 
 const ADD_METRICS = 'ALTER TABLE reports ADD COLUMN metrics TEXT';
 const DETACH_SOURCE = 'UPDATE reports SET source = NULL WHERE source = ?';
@@ -54,8 +54,8 @@ async function database(context: common.UIAbilityContext): Promise<relationalSto
   }
 }
 
-function read(db: relationalStore.RdbStore, clause: string, params: number[]): Report[] {
-  const result = db.querySqlSync('SELECT id, created, kind, summary, note, source, metrics FROM reports ' + clause, params);
+async function read(db: relationalStore.RdbStore, clause: string, params: number[]): Promise<Report[]> {
+  const result = await db.querySql('SELECT id, created, kind, summary, note, source, metrics FROM reports ' + clause, params);
   const rows: Report[] = [];
   try {
     while (result.goToNextRow()) {
@@ -80,13 +80,13 @@ export async function saveReport(context: common.UIAbilityContext, draft: Report
   const db = await database(context);
   db.beginTransaction();
   try {
-    const source = draft.sourceId ? read(db, 'WHERE id = ?', [draft.sourceId])[0] : undefined;
+    const source = draft.sourceId ? (await read(db, 'WHERE id = ?', [draft.sourceId]))[0] : undefined;
     const values: relationalStore.ValuesBucket = {
       created: draft.createdAt, kind: draft.kind, summary: draft.summary,
       metrics: draft.metrics === undefined ? null : encodeMetrics(draft.metrics),
       note: draft.note ?? null, source: source && source.kind === draft.kind ? source.id : null
     };
-    const id = db.insertSync('reports', values);
+    const id = await db.insert('reports', values);
     if (id <= 0) {
       throw new Error('Insert failed');
     }
@@ -102,8 +102,8 @@ export async function deleteReport(context: common.UIAbilityContext, id: number)
   const db = await database(context);
   db.beginTransaction();
   try {
-    db.executeSync(DETACH_SOURCE, [id]);
-    db.executeSync(DELETE_ONE, [id]);
+    await db.executeSql(DETACH_SOURCE, [id]);
+    await db.executeSql(DELETE_ONE, [id]);
     db.commit();
   } catch (error) {
     db.rollBack();
@@ -116,7 +116,7 @@ export async function reportsPage(context: common.UIAbilityContext, offset: numb
 }
 
 export async function lookup(context: common.UIAbilityContext, id: number): Promise<Report | undefined> {
-  return read(await database(context), 'WHERE id = ?', [id])[0];
+  return (await read(await database(context), 'WHERE id = ?', [id]))[0];
 }
 
 export async function clearReports(context: common.UIAbilityContext): Promise<void> {

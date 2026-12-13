@@ -1,9 +1,10 @@
 import { common } from '@kit.AbilityKit';
 import { ReportDraft } from 'foundation';
-import { Report } from './Report';
+import { Report } from '../domain/Report';
+import { ReportRepository as ReportRepositoryPort } from '../domain/ReportRepository';
 import { reportsPage, lookup, deleteReport, clearReports, saveReport as insert } from './ReportStore';
 
-export class ReportRepository {
+export class ReportRepository implements ReportRepositoryPort {
   private context: common.UIAbilityContext;
 
   constructor(context: common.UIAbilityContext) {
@@ -27,6 +28,6 @@ export class ReportRepository {
   }
 }
 
-export function saveReport(context: common.UIAbilityContext, draft: ReportDraft): Promise<number> {
-  return new ReportRepository(context).save(draft);
+export function createReportRepository(context: common.UIAbilityContext): ReportRepositoryPort {
+  return new ReportRepository(context);
 }

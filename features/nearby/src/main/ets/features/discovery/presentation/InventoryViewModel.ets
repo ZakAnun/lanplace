@@ -1,38 +1,12 @@
 import { common } from '@kit.AbilityKit';
-import { BleScanCoordinator, ScanUiLabels, LanDiscoveredDevice, DeviceLinkState, formatLanExtraLine } from 'connectivity';
-import { HomeInventoryCoordinator } from '../data/HomeInventoryCoordinator';
+import { ScanUiLabels, DeviceLinkState, formatLanExtraLine } from 'connectivity';
 import { HomeInventoryDevice, InventoryDeviceKind } from '../domain/HomeInventoryDevice';
+import { InventoryRepository, PrinterSelection } from '../domain/InventoryRepository';
 import { ScanFilter, ScanFilterHolder } from '../../advert/domain/ScanFilter';
 
 export enum InventoryUiPhase {
   Scanning,
   Results
-}
-
-export interface InventoryPort {
-  snapshot(): HomeInventoryDevice[];
-  start(ble: boolean, lan: boolean, update: (rows: HomeInventoryDevice[]) => void, complete: () => void): boolean;
-  stop(): void;
-}
-
-class CoordinatorPort implements InventoryPort {
-  private context?: common.Context;
-
-  constructor(context?: common.Context) {
-    this.context = context;
-  }
-
-  snapshot(): HomeInventoryDevice[] {
-    return HomeInventoryCoordinator.snapshotDevices();
-  }
-
-  start(ble: boolean, lan: boolean, update: (rows: HomeInventoryDevice[]) => void, complete: () => void): boolean {
-    return this.context !== undefined && HomeInventoryCoordinator.start(this.context, update, complete, ble, lan);
-  }
-
-  stop(): void {
-    HomeInventoryCoordinator.stop(false);
-  }
 }
 
 @Observed
@@ -41,14 +15,17 @@ export class InventoryViewModel {
   phase: InventoryUiPhase = InventoryUiPhase.Results;
   private revision: number = 0;
 
-  private port: InventoryPort;
+  private port?: InventoryRepository;
 
-  constructor(port: InventoryPort = new CoordinatorPort()) {
+  constructor(port?: InventoryRepository) {
+    this.port = port;
+  }
+
+  configure(port: InventoryRepository): void {
     this.port = port;
   }
 
   initialize(context: common.Context): ScanFilter {
-    this.port = new CoordinatorPort(context);
     ScanUiLabels.load(context);
     this.refresh();
     return ScanFilterHolder.current();
@@ -60,16 +37,16 @@ export class InventoryViewModel {
   }
 
   refresh(): void {
-    this.devices = this.port.snapshot();
+    this.devices = this.port?.snapshot() ?? [];
   }
 
   private selectedPrinter?: HomeInventoryDevice;
 
-  selectPrinter(device: LanDiscoveredDevice): void {
+  selectPrinter(device: PrinterSelection): void {
     this.selectedPrinter = {
-      deviceKey: device.deviceKey, displayName: device.displayName, kind: InventoryDeviceKind.Lan,
-      detailLine: device.hostAddress + ':' + device.port,
-      extraLine: formatLanExtraLine(device.serviceTypes, device.txtLine),
+      deviceKey: device.key, displayName: device.name, kind: InventoryDeviceKind.Lan,
+      detailLine: device.host + ':' + device.port,
+      extraLine: formatLanExtraLine(device.serviceTypes, device.txt),
       rssi: 0, linkState: DeviceLinkState.Discovered
     };
   }
@@ -82,21 +59,21 @@ export class InventoryViewModel {
     if (this.selectedPrinter?.deviceKey === key) {
       return this.selectedPrinter;
     }
-    return this.port.snapshot().find((item: HomeInventoryDevice) => item.deviceKey === key);
+    return this.port?.snapshot().find((item: HomeInventoryDevice) => item.deviceKey === key);
   }
 
   isDemo(): boolean {
-    return BleScanCoordinator.useMockScan();
+    return this.port?.isDemo() ?? false;
   }
 
   start(ble: boolean, lan: boolean): boolean {
-    if ((!ble && !lan) || this.phase === InventoryUiPhase.Scanning) {
+    if (!this.port || (!ble && !lan) || this.phase === InventoryUiPhase.Scanning) {
       return false;
     }
     const token = ++this.revision;
     this.phase = InventoryUiPhase.Scanning;
     try {
-      const started = this.port.start(ble, lan, (rows: HomeInventoryDevice[]) => {
+      const started = this.port?.start(ble, lan, (rows: HomeInventoryDevice[]) => {
         if (token === this.revision) {
           this.devices = rows.slice();
         }
@@ -118,7 +95,7 @@ export class InventoryViewModel {
   stop(): void {
     this.revision++;
     if (this.phase === InventoryUiPhase.Scanning) {
-      this.port.stop();
+      this.port?.stop();
     }
     this.phase = InventoryUiPhase.Results;
   }

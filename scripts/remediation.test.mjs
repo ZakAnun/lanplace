@@ -18,3 +18,10 @@ test('report database remains excluded from backup without changing its path', (
   const backup = JSON.parse(read('entry/src/main/resources/base/profile/backup_config.json'));
   assert.deepEqual(backup.excludes, ['data/storage/el2/database/']);
 });
+
+test('report persistence avoids synchronous database calls on presentation threads', () => {
+  const store = read('features/reports/src/main/ets/data/ReportStore.ets');
+  assert.doesNotMatch(store, /querySqlSync|insertSync|updateSync|deleteSync|executeSync/);
+  assert.match(store, /await db\.querySql\(/);
+  assert.match(store, /await db\.insert\(/);
+});

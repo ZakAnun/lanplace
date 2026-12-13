@@ -1,13 +1,14 @@
 import { common } from '@kit.AbilityKit';
 import { systemShare } from '@kit.ShareKit';
-import { Report, reportPreview } from './Report';
+import { Report, reportPreview } from '../domain/Report';
 import { CheckKind, CheckState, CheckMetrics, PositionStats } from 'foundation';
-import { ReportRepository } from './ReportRepository';
+import { ReportRepository } from '../domain/ReportRepository';
 import { ReportsViewModel } from './ReportsViewModel';
-import { delta } from './Metrics';
+import { delta } from '../domain/Metrics';
 
 @ComponentV2
 export struct ReportsPanel {
+  @Param repository: ReportRepository | undefined = undefined;
   @Param selectedId: number = 0;
   @Event onRecheck: (kind: CheckKind, id: number) => void = () => {};
   @Local vm: ReportsViewModel = new ReportsViewModel();
@@ -17,7 +18,11 @@ export struct ReportsPanel {
   }
 
   aboutToAppear(): void {
-    this.vm.attach(new ReportRepository(this.context()), (resource: Resource) => this.label(resource));
+    if (!this.repository) {
+      this.vm.error = this.label($r('app.string.reports_load_error'));
+      return;
+    }
+    this.vm.attach(this.repository, (resource: Resource) => this.label(resource));
     this.vm.load(false);
     if (this.selectedId > 0) {
       this.vm.select(this.selectedId);

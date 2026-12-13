@@ -1,7 +1,6 @@
-import { PrinterResult } from '../domain/DiagnosticRepository';
+import { DiagnosticRepository, PrinterResult } from '../domain/DiagnosticRepository';
 import { CheckKind, CheckState, PositionStats, ReportDraft } from 'foundation';
 import { ScannedDevice } from 'connectivity';
-import { CheckSource, CheckRepository } from '../data/CheckRepository';
 import { RunCheck, Clock, SystemClock, CheckResult } from '../domain/RunCheck';
 
 @ObservedV2
@@ -44,11 +43,11 @@ export class DiagnosticsViewModel {
     }
   }
 
-  async run(kind: CheckKind, source: CheckSource): Promise<void> {
+  async run(kind: CheckKind, repository: DiagnosticRepository): Promise<void> {
     if (this.running) {
       return;
     }
-    const attempt = new RunCheck(new CheckRepository(source), this.clock);
+    const attempt = new RunCheck(repository, this.clock);
     this.current = attempt;
     this.running = true;
     this.preparing = true;

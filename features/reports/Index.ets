@@ -1,2 +1,3 @@
-export { ReportsPanel } from './src/main/ets/ReportsPanel';
-export { saveReport } from './src/main/ets/ReportRepository';
+export { ReportsPanel } from './src/main/ets/presentation/ReportsPanel';
+export { createReportRepository } from './src/main/ets/data/ReportRepository';
+export { ReportRepository } from './src/main/ets/domain/ReportRepository';

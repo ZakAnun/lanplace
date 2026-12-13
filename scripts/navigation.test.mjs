@@ -29,7 +29,7 @@ test('release scans cannot select simulated results', () => {
 test('new tool panels use V2 and localized resources', () => {
   for (const name of ['reports', 'diagnostics']) {
     const panel = name[0].toUpperCase() + name.slice(1) + 'Panel.ets';
-    const code = readFileSync(new URL('../features/' + name + '/src/main/ets/' + panel, import.meta.url), 'utf8');
+    const code = readFileSync(new URL('../features/' + name + '/src/main/ets/presentation/' + panel, import.meta.url), 'utf8');
     assert.match(code, /@ComponentV2/);
     assert.doesNotMatch(code, /@State|@Prop\b|[\u4e00-\u9fff]/);
   }

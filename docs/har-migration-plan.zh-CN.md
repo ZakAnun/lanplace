@@ -14,6 +14,7 @@
 - 实现选择：保留原有 V1 页面，新增检测、报告面板使用 V2。设备权限与平台调用通过 entry 的 DeviceCheckSource 接入，蓝牙和 mDNS 底层在 connectivity，历史扫描门面保留以兼容旧工作台。
 - 已知限制：存储的是当时语言的报告摘要，不支持自动翻译历史记录。IPP 按解析地址合并，不能据此判断物理打印机数量。报告库已由 v1 迁移至 v2，保留旧摘要并增加结构化步骤、解析进度和位置统计。
 - 复查整改：已统一 ScanSession 所有权，增加 mDNS 解析等待/失败状态，提取诊断 ViewModel、UseCase 和仓储接口，报告增加 CheckKind、CheckState、CheckMetrics。面板显示恢复结果、上次结果和 IPP 工作台入口。
+- 架构复审整改：nearby、diagnostics、reports 的 presentation 已移除具体 data 依赖。reports 完成 domain/data/presentation 分层。依赖检查器增加未分层文件及 presentation 层规则。旧 TestAbility UI 套件从默认设备 CI 隔离，改由可重复运行的设备脚本覆盖主路径。
 - 发布前仍须验证运行中撤权、实机采样频率、升级和备份恢复、分享取消、断电重启、横竖屏和大字体。核对在线隐私页面和市场截图。未做发布或送审。
 
 ## Global Constraints
@@ -57,7 +58,7 @@
 
 - [x] features/diagnostics/src/test/RunCheck.test.ets 先覆盖未启动、零结果、超时与取消。实现 domain/RunCheck.ets 及 data 内仓储实现，调用 connectivity，不反向引用。
 - [x] SignalComparison.test.ets 先覆盖 4/5 样本、区间重叠、目标变化与中断，再实现 SignalComparison.ets 两段各 20 秒采样，验证 −78 到 −64 dBm 差值为 +14 dB。
-- [x] features/reports/src/test/ReportRepository.test.ets 先验证事务失败、来源删除、备注脱敏。实现 RDB v1→v2、保存与复查，entry 组装首页。按设计配置备份排除。SQLite 迁移、回滚、来源解除关联和“重启后读取、复查对比”已通过；系统分享面板和备份恢复仍需最终设备验收。
+- [x] reports 的 Hypium、SQLite 迁移夹具和设备 UI 自动化共同验证事务失败、来源删除、备注脱敏、RDB v1→v2、保存与复查，entry 组装首页。按设计配置备份排除。系统分享面板和备份恢复仍需最终设备验收。
 
 ## 5 · 发布复核
 

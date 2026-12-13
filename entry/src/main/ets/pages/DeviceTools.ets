@@ -1,7 +1,7 @@
 import { InventoryViewModel } from 'nearby';
 import { common } from '@kit.AbilityKit';
-import { DiagnosticsPanel } from 'diagnostics';
-import { ReportsPanel, saveReport } from 'reports';
+import { DiagnosticsPanel, createDiagnosticRepository, DiagnosticRepository } from 'diagnostics';
+import { createReportRepository, ReportRepository, ReportsPanel } from 'reports';
 import { AppleTheme, CheckKind, ReportDraft } from 'foundation';
 import { DeviceCheckSource } from '../entryability/DeviceCheckSource';
 
@@ -26,6 +26,8 @@ export struct DeviceTools {
   route: ToolRoute = { kind: ToolView.Menu };
   @Prop active: boolean = true;
   private source: DeviceCheckSource | undefined = undefined;
+  private diagnosticRepository: DiagnosticRepository | undefined = undefined;
+  private reportRepository: ReportRepository | undefined = undefined;
   private saving: boolean = false;
 
   aboutToDisappear(): void {
@@ -35,7 +37,10 @@ export struct DeviceTools {
   }
 
   aboutToAppear(): void {
-    this.source = new DeviceCheckSource(this.context());
+    const source = new DeviceCheckSource(this.context());
+    this.source = source;
+    this.diagnosticRepository = createDiagnosticRepository(source);
+    this.reportRepository = createReportRepository(this.context());
   }
 
   private context(): common.UIAbilityContext {
@@ -68,7 +73,10 @@ export struct DeviceTools {
     this.saving = true;
     try {
       draft.sourceId = this.route.sourceId;
-      const id = await saveReport(this.context(), draft);
+      const id = await this.reportRepository?.save(draft);
+      if (id === undefined) {
+        throw new Error('Report repository unavailable');
+      }
       if (this.active && this.source) {
         const target: ToolRoute = { kind: ToolView.Reports, selectedId: id };
         this.paths.popToIndex(0, false);
@@ -117,6 +125,7 @@ export struct DeviceTools {
             this.label($r('app.string.tools_history_detail')))
         } else if (this.route.kind === ToolView.Reports) {
           ReportsPanel({
+            repository: this.reportRepository,
             selectedId: this.route.selectedId ?? 0,
             onRecheck: (kind: CheckKind, id: number) => this.open(this.toolView(kind), id)
           })
@@ -126,10 +135,18 @@ export struct DeviceTools {
             english: this.context().config.language?.startsWith('en') ?? false,
             active: this.active,
             source: this.source,
+            repository: this.diagnosticRepository,
             onPrinter: (key: string) => {
               const device = this.source?.printer(key);
               if (device) {
-                this.model.selectPrinter(device);
+                this.model.selectPrinter({
+                  key: device.deviceKey,
+                  name: device.displayName,
+                  serviceTypes: device.serviceTypes,
+                  host: device.hostAddress,
+                  port: device.port,
+                  txt: device.txtLine
+                });
                 this.paths.pushPathByName('workbench', key);
               }
             },

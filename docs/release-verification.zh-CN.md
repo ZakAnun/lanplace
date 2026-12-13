@@ -6,9 +6,9 @@
 
 | 检查 | 结果 |
 | --- | --- |
-| Node / 本地布局 | 20 项和 66 项全部通过 |
+| Node / 本地布局 | 27 项和 66 项全部通过 |
 | SQLite 迁移 | 3 项通过，覆盖 v1→v2、失败回滚和来源解除关联 |
-| Hypium | connectivity 52、nearby 131、diagnostics 9、reports 4、entry 13，合计 209 项通过，失败、错误和忽略均为 0 |
+| Hypium | connectivity 52、nearby 131、diagnostics 9、reports 5、entry 13，合计 210 项通过，失败、错误和忽略均为 0 |
 | 编译 | 5 个 HAR、4 组 HAP 构建成功。使用工作区已有本机签名配置 |
 | CodeLinter | 使用项目 code-linter.json5，default 产品 JSON 结果为空数组 |
 | Hvigor 提示 | 无最低版本、手机不可用或废弃 API 提示。仍有权限和异常处理警告，按文件和位置去重共 58 处 |
@@ -19,13 +19,18 @@
 
 执行 `rtk bash scripts/verify_modules.sh`。仓库根目录需有可用的本机签名配置，使用 DevEco Studio 自带的 Node、OHPM 和 Hvigor。
 
+统一入口为 `RUN_DEVICE_CI=1 rtk bash scripts/verify_ci.sh`。未设置 `RUN_DEVICE_CI` 时执行纯构建 CI，连接模拟器后设置该变量可追加设备 UI 流程。
+
 - Node 检查模块依赖、窗口状态键、导航、模拟数据开关、ArkUI 状态装饰器与手机兼容用法。
 - 本地布局脚本检查雷达、隐私对话框、权限文案等。脚本不渲染设备 UI。
 - Hypium 按模块读取 test_result.txt。连接模块的 UTF-8 测试替身仅在本地单测中使用。实际蓝牙广播需要真机交叉验证。
 - 编译五个 HAR。分别为 default 和 release 产品生成 Debug、Release HAP。核对最终合并权限为 ACCESS_BLUETOOTH、INTERNET 和 GET_WIFI_INFO。
 - 发布模式禁用模拟扫描。报告存储排除路径为 data/storage/el2/database/，范围覆盖整个 EL2 数据库目录。后续增加其他数据库时需复查范围。
-- `rtk python3 scripts/verify_device_flows.py` 在在线模拟器上验证报告保存、复查、比较和重启持久化。
-- 当前 HDC 仪器化测试的 TestAbility 在启动主应用后会被系统结束，静态 12 项可执行，但 AgcAuditFlow 无法继续。此现象没有对应应用崩溃记录。当前以独立 UI 自动化脚本验证实际主路径，仪器化运行器仍需单独整修。
+- `rtk python3 scripts/verify_device_flows.py` 在在线模拟器上验证报告保存、复查、比较、重启持久化和附近设备入口。
+- 旧 TestAbility UI 套件在启动主应用后会被系统结束，因此默认设备 CI 不再执行它。`RUN_OHOS_TEST=1` 可显式运行旧套件，结果解析器会拒绝非零 `TestFinished-ResultCode`。默认设备 CI 使用独立 UI 自动化验证实际主路径。
+- `RUN_DEVICE_CI=1 rtk bash scripts/verify_ci.sh` 是完整 CI 入口，依次执行工程检查、SQLite、Hypium、CodeLinter、HAR/HAP 构建和设备流程。
+- diagnostics、reports、nearby 的 presentation 不再直接导入 data。reports 已拆为 domain、data、presentation，并由 entry 组装具体仓储。
+- 依赖检查器现在阻断未分层功能文件、presentation→data 和 domain→data 依赖，同时允许 presentation 使用公开值类型和本地化契约。
 
 ## 真机验收表
 

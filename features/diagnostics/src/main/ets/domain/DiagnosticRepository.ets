@@ -22,3 +22,13 @@ export interface DiagnosticRepository {
   discover(kind: CheckKind, observer: CheckObserver): boolean;
   stop(): void;
 }
+
+/** Implemented by the entry composition root and never by presentation code. */
+export interface CheckSource {
+  prepare(kind: CheckKind): Promise<CheckState>;
+  settings?: () => Promise<boolean>;
+  start(kind: CheckKind, devices: (list: ScannedDevice[]) => void, ipp: (count: number) => void,
+    sample: (id: string, rssi: number) => void, failed: () => void,
+    progress?: (pending: number, failed: number) => void, printers?: (rows: PrinterResult[]) => void): boolean;
+  stop(): void;
+}

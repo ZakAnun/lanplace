@@ -4,7 +4,7 @@ import sqlite3
 import unittest
 from pathlib import Path
 
-STORE = (Path(__file__).parent.parent / 'main/ets/ReportStore.ets').read_text()
+STORE = (Path(__file__).parent.parent / 'main/ets/data/ReportStore.ets').read_text()
 
 
 def sql(name):

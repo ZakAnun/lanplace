@@ -19,6 +19,8 @@ function fixture(t) {
   write('entry/oh-package.json5', "{ // consumer\n dependencies: {foundation:'file:../commons/foundation',}, }");
   write('commons/foundation/oh-package.json5', '{}');
   write('features/nearby/oh-package.json5', '{}');
+  write('features/diagnostics/oh-package.json5', '{}');
+  write('features/reports/oh-package.json5', '{}');
   return { root, write, expect };
 }
 
@@ -76,4 +78,30 @@ test('devDependencies are only available to tests', t => {
   const file = 'entry/src/main/ets/App.ets';
   write(file, code);
   expect(file, 'undeclared-dependency');
+});
+
+test('layered features reject presentation-to-data and root implementation files', t => {
+  const { write, expect } = fixture(t);
+  const panel = 'features/diagnostics/src/main/ets/presentation/Panel.ets';
+  write(panel, "import { Repo } from '../data/Repo'");
+  expect(panel, 'presentation-layer');
+
+  const reportPanel = 'features/reports/src/main/ets/ReportsPanel.ets';
+  write(reportPanel, 'export class ReportsPanel {}');
+  expect(reportPanel, 'unlayered-feature-file');
+});
+
+test('presentation may use public value contracts but not data implementations', t => {
+  const { root, write, expect } = fixture(t);
+  write('features/nearby/oh-package.json5', "{dependencies:{connectivity:'file:../../commons/connectivity'}}");
+  write('commons/connectivity/oh-package.json5', '{}');
+  write('commons/connectivity/Index.ets', `
+    export { State } from './src/main/ets/shared/State';
+    export { Locale } from './src/main/ets/shared/platform/Locale';
+    export { Repo } from './src/main/ets/data/Repo';`);
+  const file = 'features/nearby/src/main/ets/features/discovery/presentation/Panel.ets';
+  write(file, "import { State, Locale } from 'connectivity'");
+  assert.deepEqual(checkGraph(root), []);
+  write(file, "import { Repo } from 'connectivity'");
+  expect(file, 'presentation-layer');
 });

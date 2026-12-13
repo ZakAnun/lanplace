@@ -1,5 +1,5 @@
-import { Report } from './Report';
-import { ReportRepository } from './ReportRepository';
+import { Report } from '../domain/Report';
+import { ReportRepository } from '../domain/ReportRepository';
 
 @ObservedV2
 export class ReportsViewModel {

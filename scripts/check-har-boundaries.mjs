@@ -42,13 +42,19 @@ function* sources(dir) {
 }
 
 const implementationPath = /(^|\/)(data|presentation|platform)\//;
+const layeredFeatures = new Set(['diagnostics', 'reports']);
 
-function implementationExports(index) {
+function layerOf(local) {
+  const match = local.match(/(^|\/)(domain|data|presentation|platform)\//);
+  return match?.[2] ?? null;
+}
+
+function implementationExports(index, pattern = implementationPath) {
   const names = new Set();
   if (!existsSync(index)) return names;
   const exports = /\bexport\s+(?:type\s+)?(\*|\{[^}]*\})\s*from\s*['"]([^'"]+)['"]/g;
   for (const [, clause, spec] of read(index).matchAll(exports)) {
-    if (!implementationPath.test(spec)) continue;
+    if (!pattern.test(spec)) continue;
     if (clause === '*') names.add('*');
     else for (const item of clause.slice(1, -1).split(',')) {
       if (item.trim()) names.add(item.trim().split(/\s+/).at(-1));
@@ -67,6 +73,8 @@ function importsImplementation(prefix, names) {
 export function checkGraph(root) {
   const implementations = new Map([...dirs].map(([name, dir]) =>
     [name, implementationExports(resolve(root, dir, 'Index.ets'))]));
+  const dataImplementations = new Map([...dirs].map(([name, dir]) =>
+    [name, implementationExports(resolve(root, dir, 'Index.ets'), /(^|\/)data\//)]));
   const errors = [];
   const edges = new Map();
   for (const [name, dir] of dirs) {
@@ -98,8 +106,14 @@ export function checkGraph(root) {
       }
     }
     for (const path of sources(base)) {
-      const domain = path.includes('/domain/');
+      const modulePath = relative(base, path).replaceAll('\\', '/');
+      const layer = layerOf(modulePath);
+      const domain = layer === 'domain';
+      const presentation = layer === 'presentation';
       const test = /^src\/(test|ohosTest)\//.test(relative(base, path));
+      if (layeredFeatures.has(name) && modulePath.startsWith('src/main/ets/') && layer === null) {
+        report(path, 'unlayered-feature-file');
+      }
       const code = read(path);
       const imports = /\b(?:from\s*|import\s*\(?\s*)(['"`])([^'"`\n]+)\1/g;
       const tokens = new RegExp(imports.source + '|' + literals.source, 'g');
@@ -109,8 +123,12 @@ export function checkGraph(root) {
         if (domain && /^@(kit|ohos|system)\./.test(spec)) report(path, 'domain-platform', spec);
         if (spec.startsWith('.')) {
           const local = relative(base, resolve(dirname(path), spec));
+          const importedLayer = layerOf(local.replaceAll('\\', '/'));
           if (local.startsWith('../')) report(path, 'deep-import', spec);
           if (domain && implementationPath.test(local)) report(path, 'domain-layer', spec);
+          if (presentation && importedLayer === 'data') {
+            report(path, 'presentation-layer', spec);
+          }
           continue;
         }
         const [target] = spec.split('/');
@@ -121,6 +139,9 @@ export function checkGraph(root) {
         }
         if (domain && importsImplementation(code.slice(0, match.index), implementations.get(target))) {
           report(path, 'domain-layer', target);
+        }
+        if (presentation && importsImplementation(code.slice(0, match.index), dataImplementations.get(target))) {
+          report(path, 'presentation-layer', target);
         }
         edge(path, target);
       }

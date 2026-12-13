@@ -26,12 +26,15 @@ function position(value?: PositionStats): PositionStats | undefined {
 // Rebuild the allowlist at both boundaries so additional JSON keys never enter a report.
 function validated(value: CheckMetrics): CheckMetrics {
   const steps = value.steps;
+  const schemaVersion = value.schemaVersion ?? 1;
   if (![steps.permission, steps.adapter, steps.discovery, steps.resolution]
     .every((state: CheckState) => states.includes(state)) ||
-    !validCount(value.count) || !validCount(value.pending) || !validCount(value.failed)) {
+    !validCount(value.count) || !validCount(value.pending) || !validCount(value.failed) ||
+    !Number.isSafeInteger(schemaVersion) || schemaVersion !== 1) {
     throw new Error('Invalid metrics');
   }
   return {
+    schemaVersion,
     steps: { permission: steps.permission, adapter: steps.adapter, discovery: steps.discovery,
       resolution: steps.resolution },
     count: value.count, pending: value.pending, failed: value.failed,

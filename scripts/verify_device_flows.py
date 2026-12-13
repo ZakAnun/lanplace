@@ -124,11 +124,20 @@ def wait_for_prefix(prefix: str, timeout: float = 15.0) -> None:
 def return_home() -> None:
     for _attempt in range(6):
         tree = layout()
-        if find(tree, 'Checks and reports') is not None or find(tree, '检测与报告') is not None:
+        checks = find(tree, 'Checks and reports') is not None or find(tree, '检测与报告') is not None
+        discover = find(tree, 'Find nearby devices') is not None or find(tree, '发现附近设备') is not None
+        if checks and discover:
             return
         hdc('shell', 'uitest', 'uiInput', 'keyEvent', 'Back', check=True)
         time.sleep(1)
     raise RuntimeError('Could not return to the home page')
+
+
+def dismiss_bluetooth_permission() -> None:
+    try:
+        tap_any('Allow', '允许', '使用期间允许', '仅在使用该应用时允许', timeout=3)
+    except RuntimeError:
+        pass
 
 
 def main() -> int:
@@ -169,7 +178,17 @@ def main() -> int:
     tap_contains('Connect to Wi-Fi and retry.')
     wait_for_prefix('Previous · ')
 
-    print('PASS: printer check, persistence across restart, recheck and comparison')
+    return_home()
+    tap_any('Find nearby devices', '发现附近设备')
+    time.sleep(1)
+    nearby = find(layout(), 'Nearby devices') or find(layout(), '附近设备')
+    if nearby is None:
+        raise RuntimeError('Nearby devices page did not appear')
+    tap_any('Start scan', '开始扫描')
+    dismiss_bluetooth_permission()
+    time.sleep(2)
+
+    print('PASS: printer report persistence, recheck/comparison, nearby scan entry')
     return 0
 
 

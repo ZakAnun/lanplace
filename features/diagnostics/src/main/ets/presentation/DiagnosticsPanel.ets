@@ -1,10 +1,9 @@
-import { CheckResult } from './domain/RunCheck';
-import { PrinterResult } from './domain/DiagnosticRepository';
+import { CheckResult } from '../domain/RunCheck';
+import { CheckSource, DiagnosticRepository, PrinterResult } from '../domain/DiagnosticRepository';
 import { CheckKind, CheckState, ReportDraft } from 'foundation';
 import { ScannedDevice } from 'connectivity';
-import { compareSignal, describeSignal } from './domain/Signal';
-import { CheckSource } from './data/CheckRepository';
-import { DiagnosticsViewModel } from './presentation/DiagnosticsViewModel';
+import { compareSignal, describeSignal } from '../domain/Signal';
+import { DiagnosticsViewModel } from './DiagnosticsViewModel';
 
 @ComponentV2
 export struct DiagnosticsPanel {
@@ -12,6 +11,7 @@ export struct DiagnosticsPanel {
   @Param kind: CheckKind = CheckKind.Bluetooth;
   @Param active: boolean = true;
   @Param source: CheckSource | undefined = undefined;
+  @Param repository: DiagnosticRepository | undefined = undefined;
   @Event onPrinter: (key: string) => void = () => {};
   @Local opening: boolean = false;
   private refreshAfterSettings: boolean = false;
@@ -57,8 +57,8 @@ export struct DiagnosticsPanel {
   }
 
   private run(): void {
-    if (this.active && this.source) {
-      this.vm.run(this.kind, this.source);
+    if (this.active && this.repository) {
+      this.vm.run(this.kind, this.repository);
     }
   }
 

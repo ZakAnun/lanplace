@@ -1,12 +1,14 @@
 import { describe, it, expect } from '@ohos/hypium';
 import { DeviceLinkState } from 'connectivity';
 import { HomeInventoryDevice, InventoryDeviceKind } from '../main/ets/features/discovery/domain/HomeInventoryDevice';
-import { InventoryPort, InventoryUiPhase, InventoryViewModel } from '../main/ets/features/discovery/presentation/InventoryViewModel';
+import { InventoryRepository } from '../main/ets/features/discovery/domain/InventoryRepository';
+import { InventoryUiPhase, InventoryViewModel } from '../main/ets/features/discovery/presentation/InventoryViewModel';
 
-class TestPort implements InventoryPort {
+class TestPort implements InventoryRepository {
   ble: boolean = false;
   lan: boolean = false;
   stopped: number = 0;
+  demo: boolean = false;
   update: (list: HomeInventoryDevice[]) => void = () => {};
   rows: HomeInventoryDevice[] = [{
     deviceKey: 'lan:printer', kind: InventoryDeviceKind.Lan, displayName: 'printer',
@@ -28,6 +30,10 @@ class TestPort implements InventoryPort {
 
   stop(): void {
     this.stopped++;
+  }
+
+  isDemo(): boolean {
+    return this.demo;
   }
 }
 
@@ -52,8 +58,8 @@ export default function inventoryVmTest(): void {
     });
     it('keepsIppSelectionLocalAndClearsIt', 0, () => {
       const vm = new InventoryViewModel(new TestPort());
-      vm.selectPrinter({ deviceKey: 'lan:p', displayName: 'IPP', serviceTypes: ['_ipp._tcp'],
-        hostAddress: '192.0.2.1', port: 631, txtLine: '' });
+      vm.selectPrinter({ key: 'lan:p', name: 'IPP', serviceTypes: ['_ipp._tcp'],
+        host: '192.0.2.1', port: 631, txt: '' });
       expect(vm.find('lan:p')?.displayName).assertEqual('IPP');
       expect(new InventoryViewModel(new TestPort()).find('lan:p') === undefined).assertTrue();
       vm.clearPrinter();

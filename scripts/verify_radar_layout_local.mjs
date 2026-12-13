@@ -416,7 +416,12 @@ const coordinatorSource = readFileSync(
   new URL('../features/nearby/src/main/ets/features/discovery/data/HomeInventoryCoordinator.ets', import.meta.url),
   'utf8'
 );
-ok('inventory loads scan labels', inventoryModel.includes('ScanUiLabels.load(') && inventoryModel.includes('BleScanCoordinator.useMockScan()'));
+const inventoryRepositorySource = readFileSync(
+  new URL('../features/nearby/src/main/ets/features/discovery/data/InventoryCoordinatorRepository.ets', import.meta.url),
+  'utf8'
+);
+ok('inventory loads scan labels', inventoryModel.includes('ScanUiLabels.load(') &&
+  inventoryRepositorySource.includes('BleScanCoordinator.useMockScan()'));
 ok('picker a11y uses locale template', pickerSource.includes('ScanUiLabels.pickerA11y'));
 ok('mdns unknown name uses locale label', mdnsSource.includes('ScanUiLabels.unknownDevice'));
 ok(

@@ -8,3 +8,5 @@ export { WorkbenchTabId } from './src/main/ets/features/workbench/domain/Workben
 export { WorkbenchShell } from './src/main/ets/features/workbench/presentation/WorkbenchShell';
 export { LANDSCAPE_RIGHT_RAIL_WIDTH, computeRadarCanvasSize, isLandscapeLayout, radarZoneWidth } from './src/main/ets/shared/layout/RadarLayoutHelper';
 export { InventoryViewModel, InventoryUiPhase } from './src/main/ets/features/discovery/presentation/InventoryViewModel';
+export { InventoryRepository, PrinterSelection } from './src/main/ets/features/discovery/domain/InventoryRepository';
+export { InventoryCoordinatorRepository } from './src/main/ets/features/discovery/data/InventoryCoordinatorRepository';

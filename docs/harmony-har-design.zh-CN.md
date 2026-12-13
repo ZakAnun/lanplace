@@ -38,7 +38,7 @@ EntryAbility.onCreate 组装每个 Ability 的服务，前台同时仅允许一�
 
 A、B 各 20 秒，仅统计当前目标新回调，少于 5 个样本或四分位区间重叠按产品文档处理。测试注入时钟与固定样本，实机校准后再定阈值。UI 限频与原始样本计数分离。
 
-Preferences 保留隐私标记。reports 独占本地关系库 v1，按 ID 主键保存时间、类型、步骤状态、统计、可选备注和可空来源记录 ID。事务写入，删除来源时解除关联，不级联删除复查结果。按时间分页，升级做版本迁移，失败保留旧数据。默认无设备键、SSID、IP、广播、特征值及原始日志。分享需预览，默认排除备注。backup_config.json 当前允许备份，发布前将报告库及关联文件排除并验证恢复后无报告，保留原有其他数据策略。同步中英文隐私文本与市场说明。
+Preferences 保留隐私标记。reports 独占本地关系库，已从 v1 迁移到 v2，按 ID 主键保存时间、类型、步骤状态、统计、可选备注和可空来源记录 ID。事务写入，删除来源时解除关联，不级联删除复查结果。按时间分页，升级做版本迁移，失败保留旧数据。默认无设备键、SSID、IP、广播、特征值及原始日志。分享需预览，默认排除备注。backup_config.json 允许其他数据备份，同时排除整个 EL2 数据库目录。同步中英文隐私文本与市场说明。
 
 ## 迁移与放行条件
 
@@ -59,7 +59,7 @@ Preferences 保留隐私标记。reports 独占本地关系库 v1，按 ID 主�
 | 官方依据 | 当前判断和项目选择 |
 |---|---|
 | [分层架构](https://developer.huawei.com/consumer/cn/doc/best-practices/bpta-layered-architecture-design/) 与 [HAR](https://developer.huawei.com/consumer/cn/doc/harmonyos-Guides/har-package/) | 三层方向与 B 一致。五个 HAR、MVVM 和依赖白名单为本项目选择 |
-| [路由选型](https://developer.huawei.com/consumer/cn/doc/harmonyos-faqs-V14/faqs-arkui-299-0000001971846741-V14/) | Home 和 HomeInventory 使用 pushUrl。Navigation 为推荐演进方向，旧路由不能直接判违规 |
+| [路由选型](https://developer.huawei.com/consumer/cn/doc/harmonyos-faqs-V14/faqs-arkui-299-0000001971846741-V14/) | 已由 Router 迁移为 Home 持有的 Navigation/NavPathStack，设备和工具页面作为 NavDestination |
 | [状态管理](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/arkts-state-management-overview/) | 现有 @State 页面保留至迁移，新页面采用 @ComponentV2 与 @Local，复杂对象按需 @ObservedV2 和 @Trace。新旧边界传普通快照与回调，逐组件验证 |
 | [UIAbility 生命周期](https://developer.huawei.com/consumer/cn/doc/HarmonyOS-Guides/uiability-lifecycle/) | 区分页面隐藏与应用后台。检查现有 onDestroy 仅记录日志的路径，补资源释放测试 |
 
