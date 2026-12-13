@@ -1,5 +1,5 @@
 import { PrinterResult } from '../domain/DiagnosticRepository';
-import { CheckState, PositionStats, ReportDraft } from 'foundation';
+import { CheckKind, CheckState, PositionStats, ReportDraft } from 'foundation';
 import { ScannedDevice } from 'connectivity';
 import { CheckSource, CheckRepository } from '../data/CheckRepository';
 import { RunCheck, Clock, SystemClock, CheckResult } from '../domain/RunCheck';
@@ -44,7 +44,7 @@ export class DiagnosticsViewModel {
     }
   }
 
-  async run(kind: string, source: CheckSource): Promise<void> {
+  async run(kind: CheckKind, source: CheckSource): Promise<void> {
     if (this.running) {
       return;
     }

@@ -1,6 +1,6 @@
 import { CheckResult } from './domain/RunCheck';
 import { PrinterResult } from './domain/DiagnosticRepository';
-import { CheckState, ReportDraft } from 'foundation';
+import { CheckKind, CheckState, ReportDraft } from 'foundation';
 import { ScannedDevice } from 'connectivity';
 import { compareSignal, describeSignal } from './domain/Signal';
 import { CheckSource } from './data/CheckRepository';
@@ -9,7 +9,7 @@ import { DiagnosticsViewModel } from './presentation/DiagnosticsViewModel';
 @ComponentV2
 export struct DiagnosticsPanel {
   @Param english: boolean = false;
-  @Param kind: string = 'ble';
+  @Param kind: CheckKind = CheckKind.Bluetooth;
   @Param active: boolean = true;
   @Param source: CheckSource | undefined = undefined;
   @Event onPrinter: (key: string) => void = () => {};
@@ -101,7 +101,7 @@ export struct DiagnosticsPanel {
       case CheckState.Denied:
         return this.label($r('app.string.diagnostics_denied'));
       case CheckState.Disabled:
-        return result.kind === 'ipp' ? this.label($r('app.string.diagnostics_wifi_off')) :
+        return result.kind === CheckKind.Printer ? this.label($r('app.string.diagnostics_wifi_off')) :
           this.label($r('app.string.diagnostics_disabled'));
       case CheckState.Unknown:
         return this.label($r('app.string.diagnostics_unknown'));
@@ -117,7 +117,7 @@ export struct DiagnosticsPanel {
         '\n' + compareSignal(a, b, this.english) : this.label($r('app.string.diagnostics_insufficient')));
     }
     const count = result.metrics.count ?? 0;
-    if (result.kind === 'ipp') {
+    if (result.kind === CheckKind.Printer) {
       return this.label($r('app.string.diagnostics_wifi')) + (count > 0 ?
         this.label($r('app.string.diagnostics_resolved')) + count + this.label($r('app.string.diagnostics_addresses')) :
         this.label($r('app.string.diagnostics_no_ipp')));
@@ -137,8 +137,9 @@ export struct DiagnosticsPanel {
 
   build() {
     Column({ space: 16 }) {
-      Text(this.kind === 'signal' ? this.label($r('app.string.diagnostics_signal_hint')) :
-        this.kind === 'ipp' ? this.label($r('app.string.diagnostics_ipp_hint')) : this.label($r('app.string.diagnostics_ble_hint')))
+      Text(this.kind === CheckKind.Signal ? this.label($r('app.string.diagnostics_signal_hint')) :
+        this.kind === CheckKind.Printer ? this.label($r('app.string.diagnostics_ipp_hint')) :
+          this.label($r('app.string.diagnostics_ble_hint')))
       if (this.status()) {
         Text(this.status())
       }
@@ -151,9 +152,11 @@ export struct DiagnosticsPanel {
         }
         Button(this.label($r('app.string.diagnostics_stop'))).onClick(() => this.vm.cancel())
       } else {
-        Button(this.kind !== 'signal' ? this.label($r('app.string.diagnostics_start')) : !this.vm.target ? this.label($r('app.string.diagnostics_search')) : this.vm.first ? this.label($r('app.string.diagnostics_b')) : this.label($r('app.string.diagnostics_a')))
+        Button(this.kind !== CheckKind.Signal ? this.label($r('app.string.diagnostics_start')) :
+          !this.vm.target ? this.label($r('app.string.diagnostics_search')) :
+            this.vm.first ? this.label($r('app.string.diagnostics_b')) : this.label($r('app.string.diagnostics_a')))
           .onClick(() => this.run())
-        if (this.kind === 'signal' && this.vm.target) {
+        if (this.kind === CheckKind.Signal && this.vm.target) {
           Button(this.label($r('app.string.diagnostics_reset'))).onClick(() => {
             this.vm.select('', '');
             this.note = '';
@@ -168,19 +171,19 @@ export struct DiagnosticsPanel {
           if (this.vm.result.state === CheckState.Denied) {
             Button($r('app.string.diagnostics_settings')).enabled(!this.opening).onClick(() => this.settings())
           }
-          if (this.kind === 'ipp') {
+          if (this.kind === CheckKind.Printer) {
             ForEach(this.vm.printers, (row: PrinterResult) => {
               Button(row.name + ' · ' + new Date(row.seenAt).toLocaleTimeString() + ' ›')
                 .onClick(() => this.onPrinter(row.key))
             }, (row: PrinterResult) => row.key)
           }
-          if (this.kind !== 'signal' || this.vm.target) {
+          if (this.kind !== CheckKind.Signal || this.vm.target) {
             TextInput({ placeholder: this.label($r('app.string.diagnostics_note')), text: this.note })
               .maxLength(120).onChange((value: string) => { this.note = value; })
             Button(this.label($r('app.string.diagnostics_save'))).onClick(() => this.save())
           }
         }
-        if (this.kind === 'signal' && !this.vm.target) {
+        if (this.kind === CheckKind.Signal && !this.vm.target) {
           ForEach(this.vm.devices, (device: ScannedDevice) => {
             Button(device.displayName + ' · ' + device.rssi + ' dBm').onClick(() => {
               this.vm.select(device.deviceId, device.displayName);

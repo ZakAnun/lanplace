@@ -1,5 +1,4 @@
 import { mergeScanResult, parseAdvertData } from '../main/ets/shared/ble/BleAdvertParser';
-import { ScanUiLabels } from '../main/ets/shared/platform/ScanUiLabels';
 import { DeviceLinkState } from '../main/ets/shared/ble/ScannedDevice';
 import { describe, it, expect } from '@ohos/hypium';
 
@@ -75,12 +74,10 @@ export default function bleAdvertParserTest() {
       expect(merged.linkState).assertEqual(DeviceLinkState.Available);
     });
 
-    it('mergeScanResult_uses_locale_fallback_name', 0, () => {
-      ScanUiLabels.unknownDevice = 'Unknown device';
-      ScanUiLabels.connectable = 'Connectable';
+    it('mergeScanResult_leaves_display_copy_to_presentation', 0, () => {
       const merged = mergeScanResult('id-2', '', -70, true, advertBytesToBuffer([]));
-      expect(merged.displayName).assertEqual('Unknown device');
-      expect(merged.detailLine).assertContain('Connectable');
+      expect(merged.displayName).assertEqual('');
+      expect(merged.detailLine).assertEqual('id-2 · -70 dBm');
     });
   });
 }

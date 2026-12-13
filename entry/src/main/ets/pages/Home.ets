@@ -1,4 +1,4 @@
-import { DeviceTools, ToolRoute } from './DeviceTools';
+import { DeviceTools, ToolRoute, ToolView } from './DeviceTools';
 import { HomeInventory } from './HomeInventory';
 import { DeviceWorkbench } from './DeviceWorkbench';
 import { privacyPolicyUrlForLanguage } from '../shared/platform/Constants';
@@ -112,7 +112,7 @@ struct Home {
         return;
       }
       if (tools) {
-        const menu: ToolRoute = { kind: 'menu' };
+        const menu: ToolRoute = { kind: ToolView.Menu };
         this.paths.pushPathByName('tools', menu);
       } else {
         this.openHomeInventory();
@@ -197,10 +197,10 @@ struct Home {
 
   private toolTitle(target: ToolRoute): string {
     switch (target.kind) {
-      case 'signal': return this.label($r('app.string.tools_signal'));
-      case 'reports': return this.label($r('app.string.tools_reports'));
-      case 'ble': return this.label($r('app.string.tools_ble'));
-      case 'ipp': return this.label($r('app.string.tools_ipp'));
+      case ToolView.Signal: return this.label($r('app.string.tools_signal'));
+      case ToolView.Reports: return this.label($r('app.string.tools_reports'));
+      case ToolView.Bluetooth: return this.label($r('app.string.tools_ble'));
+      case ToolView.Printer: return this.label($r('app.string.tools_ipp'));
       default: return this.label($r('app.string.tools_home'));
     }
   }

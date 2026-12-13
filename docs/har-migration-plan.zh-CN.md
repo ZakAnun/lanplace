@@ -12,7 +12,8 @@
 已建立 Entry + 五个 HAR，切换 Navigation，迁移附近设备和工作台，新增检测、信号对比与报告。下列步骤保留原始设计路径，最终文件位置以 README 模块表和各模块 src/test/List.test.ets 为准。原定放在 entry 的单测已移至相应模块。单元测试和构建不能替代真实设备验收。
 
 - 实现选择：保留原有 V1 页面，新增检测、报告面板使用 V2。设备权限与平台调用通过 entry 的 DeviceCheckSource 接入，蓝牙和 mDNS 底层在 connectivity，历史扫描门面保留以兼容旧工作台。
-- 已知限制：存储的是当时语言的报告摘要，不支持自动翻译历史记录。IPP 按解析地址合并，不能据此判断物理打印机数量。早期版本没有报告表，本次仅有 RDB v1 的首次建库和版本保护。
+- 已知限制：存储的是当时语言的报告摘要，不支持自动翻译历史记录。IPP 按解析地址合并，不能据此判断物理打印机数量。报告库已由 v1 迁移至 v2，保留旧摘要并增加结构化步骤、解析进度和位置统计。
+- 复查整改：已统一 ScanSession 所有权，增加 mDNS 解析等待/失败状态，提取诊断 ViewModel、UseCase 和仓储接口，报告增加 CheckKind、CheckState、CheckMetrics。面板显示恢复结果、上次结果和 IPP 工作台入口。
 - 发布前仍须验证运行中撤权、实机采样频率、升级和备份恢复、分享取消、断电重启、横竖屏和大字体。核对在线隐私页面和市场截图。未做发布或送审。
 
 ## Global Constraints
@@ -33,7 +34,7 @@
 - [x] 运行 rtk hvigorw --mode module -p module=entry@default -p product=default test --no-daemon。构建成功但日志出现 parses_complete_local_name 和 mergeScanResult_prefers_advert_name 断言失败。
 - [x] 在 scripts/verify_radar_layout_local.mjs 将布局映射到 shared/layout、权限到 shared/platform、解析器到 shared/ble，发现组件、协调器和合并逻辑分别定位 features/discovery 的 presentation、data、domain。逐条验证后续断言，不能删除失败检查。
 - [x] 用 entry/src/test/BleAdvertParser.test.ets 分离验证原始字节切片和 util.TextDecoder 的本地支持，补中文、多字节截断和空名称。对照设备结果决定修正实现或注入本地解码适配，不用固定返回值替代解码。
-- [ ] 重跑两个命令，核对 Hypium 逐项结果和注册清单，失败数须为零。记录两产品 debug/release assembleHap 和 lint 基线，单独提交修复。
+- [x] 重跑两个命令，核对 Hypium 逐项结果和注册清单，失败数须为零。记录两产品 debug/release assembleHap 和 lint 基线，单独提交修复。
 
 ## 1 · 依赖防线和 foundation
 
@@ -45,20 +46,20 @@
 
 - [x] commons/connectivity/src/test/ScanSession.test.ets 用假时钟和假传输验证连续 stop、旧回调、撤权、后台取消、扫描与 GATT 独立。确认缺少实现时失败。
 - [x] 在 src/main/ets/ScanSession.ets 实现 start(request, listener) 返回带 stop() 的句柄，停止先失效令牌再解监听。entry 的 EntryAbility 创建唯一实例并注入，保留 stopForBackground 行为。
-- [ ] 分批移动 shared/ble、发现传输、广播缓冲、GATT 和 LAN 平台适配。解析器返回无名称结果，由 UI 填本地化名称。迁移相应 Hypium 用例和 List.test.ets，旧门面仅转发。验证扫描、断连和工作台后提交。
+- [x] 分批移动 shared/ble、发现传输、广播缓冲、GATT 和 LAN 平台适配。解析器返回无名称结果，由 UI 填本地化名称。迁移相应 Hypium 用例和 List.test.ets，旧门面仅转发。验证扫描、断连和工作台后提交。
 
 ## 3 · nearby 和导航
 
-- [ ] features/nearby/src/test/InventoryViewModel.test.ets 先覆盖拒权仍可使用 LAN、过期设备键、返回时保留快照。再从 HomeInventory 提取 InventoryViewModel 和用例，移动工作台、筛选、日志和雷达。无旧调用后删除代理。
-- [ ] 先录制旧路由用例。entry/src/main/ets/pages/Home.ets 承载 Navigation，入口构建 NavPathStack，设备页仅传会话键。更新 main_pages.json。用横竖屏、连续返回、隐私拒绝、日志导出测试验证，再单独提交导航切换。
+- [x] features/nearby/src/test/InventoryViewModel.test.ets 先覆盖拒权仍可使用 LAN、过期设备键、返回时保留快照。再从 HomeInventory 提取 InventoryViewModel 和用例，移动工作台、筛选、日志和雷达。无旧调用后删除代理。
+- [x] 先录制旧路由用例。entry/src/main/ets/pages/Home.ets 承载 Navigation，入口构建 NavPathStack，设备页仅传会话键。更新 main_pages.json。用横竖屏、连续返回、隐私拒绝、日志导出测试验证，再单独提交导航切换。
 
 ## 4 · diagnostics 与 reports
 
-- [ ] features/diagnostics/src/test/RunCheck.test.ets 先覆盖未启动、零结果、超时与取消。实现 domain/RunCheck.ets 及 data 内仓储实现，调用 connectivity，不反向引用。
+- [x] features/diagnostics/src/test/RunCheck.test.ets 先覆盖未启动、零结果、超时与取消。实现 domain/RunCheck.ets 及 data 内仓储实现，调用 connectivity，不反向引用。
 - [x] SignalComparison.test.ets 先覆盖 4/5 样本、区间重叠、目标变化与中断，再实现 SignalComparison.ets 两段各 20 秒采样，验证 −78 到 −64 dBm 差值为 +14 dB。
-- [ ] features/reports/src/test/ReportRepository.test.ets 先验证事务失败、来源删除、备注脱敏。实现 RDB v1、保存与复查，entry 组装首页。按设计配置备份排除，真机验证删除重启、迁移失败、分享取消与恢复备份。每项独立提交。
+- [x] features/reports/src/test/ReportRepository.test.ets 先验证事务失败、来源删除、备注脱敏。实现 RDB v1→v2、保存与复查，entry 组装首页。按设计配置备份排除。SQLite 迁移、回滚、来源解除关联和“重启后读取、复查对比”已通过；系统分享面板和备份恢复仍需最终设备验收。
 
 ## 5 · 发布复核
 
-- [ ] 各模块运行 Hypium，检查实际失败数。双产品分别用 -p product=<产品> -p buildMode=<模式> assembleHap 验证，检查权限、模拟数据和依赖图。无可用签名或设备时记录未验证项。
-- [ ] 按产品文档复测真实 BLE、IPP、无外设路径，更新 README、隐私文案和市场说明。保留旧数据，失败仅回退相应阶段代码。
+- [x] 各模块运行 Hypium，检查实际失败数。双产品分别用 -p product=<产品> -p buildMode=<模式> assembleHap 验证，检查权限、模拟数据和依赖图。无可用签名或设备时记录未验证项。
+- [ ] 按产品文档复测真实 BLE、IPP、无外设路径，更新 README、隐私文案和市场说明。API 26 模拟器已通过无 Wi-Fi、保存、重启复查和附近设备 mock 路径；真实外设、系统分享和备份恢复仍未验证。

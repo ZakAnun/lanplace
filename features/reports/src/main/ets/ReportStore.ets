@@ -1,6 +1,6 @@
 import { common } from '@kit.AbilityKit';
 import { relationalStore } from '@kit.ArkData';
-import { ReportDraft } from 'foundation';
+import { parseCheckKind, ReportDraft } from 'foundation';
 import { Report } from './Report';
 
 import { encodeMetrics, decodeMetrics } from './Metrics';
@@ -59,8 +59,12 @@ function read(db: relationalStore.RdbStore, clause: string, params: number[]): R
   const rows: Report[] = [];
   try {
     while (result.goToNextRow()) {
+      const kind = parseCheckKind(result.getString(2));
+      if (kind === undefined) {
+        continue;
+      }
       rows.push({
-        id: result.getLong(0), createdAt: result.getLong(1), kind: result.getString(2),
+        id: result.getLong(0), createdAt: result.getLong(1), kind,
         summary: result.getString(3), note: result.isColumnNull(4) ? undefined : result.getString(4),
         sourceId: result.isColumnNull(5) ? undefined : result.getLong(5),
         metrics: decodeMetrics(result.isColumnNull(6) ? null : result.getString(6))

@@ -1,4 +1,4 @@
-import { CheckState } from 'foundation';
+import { CheckKind, CheckState } from 'foundation';
 import { ScannedDevice } from 'connectivity';
 
 /** Transient, never included in a report or a share payload. */
@@ -18,7 +18,7 @@ export interface CheckObserver {
 }
 
 export interface DiagnosticRepository {
-  prepare(kind: string): Promise<CheckState>;
-  discover(kind: string, observer: CheckObserver): boolean;
+  prepare(kind: CheckKind): Promise<CheckState>;
+  discover(kind: CheckKind, observer: CheckObserver): boolean;
   stop(): void;
 }

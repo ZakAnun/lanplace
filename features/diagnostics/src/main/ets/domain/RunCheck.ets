@@ -15,7 +15,7 @@ export class SystemClock implements Clock {
 }
 
 export interface CheckResult {
-  kind: string;
+  kind: CheckKind;
   createdAt: number;
   state: CheckState;
   metrics: CheckMetrics;
@@ -52,7 +52,7 @@ export class RunCheck {
     }
   }
 
-  async execute(kind: string, target: string, first: PositionStats | undefined, events: CheckEvents): Promise<void> {
+  async execute(kind: CheckKind, target: string, first: PositionStats | undefined, events: CheckEvents): Promise<void> {
     const steps = this.metrics.steps;
     const printer = kind === CheckKind.Printer;
     const measurement = kind === CheckKind.Signal && target ? new SignalMeasurement(target) : undefined;

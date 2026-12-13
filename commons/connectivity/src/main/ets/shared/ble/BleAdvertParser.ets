@@ -1,5 +1,4 @@
 import { DeviceLinkState, ScannedDevice } from './ScannedDevice';
-import { ScanUiLabels } from '../platform/ScanUiLabels';
 import { util } from '@kit.ArkTS';
 
 const AD_TYPE_FLAGS = 0x01;
@@ -144,9 +143,8 @@ export function mergeScanResult(
   const parsed = parseAdvertData(data);
   const displayName = (deviceName && deviceName.length > 0)
     ? deviceName
-    : (parsed.localName && parsed.localName.length > 0 ? parsed.localName : ScanUiLabels.unknownDevice);
-  const connLabel = ScanUiLabels.connectableLabel(connectable);
-  const detailLine = `${deviceId} · ${rssi} dBm · ${connLabel}`;
+    : (parsed.localName ?? '');
+  const detailLine = `${deviceId} · ${rssi} dBm`;
   const parts: string[] = [];
   if (parsed.flags !== undefined) {
     parts.push(`Flags 0x${parsed.flags.toString(16)}`);

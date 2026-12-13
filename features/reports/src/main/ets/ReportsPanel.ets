@@ -1,7 +1,7 @@
 import { common } from '@kit.AbilityKit';
 import { systemShare } from '@kit.ShareKit';
 import { Report, reportPreview } from './Report';
-import { CheckState, CheckMetrics, PositionStats } from 'foundation';
+import { CheckKind, CheckState, CheckMetrics, PositionStats } from 'foundation';
 import { ReportRepository } from './ReportRepository';
 import { ReportsViewModel } from './ReportsViewModel';
 import { delta } from './Metrics';
@@ -9,7 +9,7 @@ import { delta } from './Metrics';
 @ComponentV2
 export struct ReportsPanel {
   @Param selectedId: number = 0;
-  @Event onRecheck: (kind: string, id: number) => void = () => {};
+  @Event onRecheck: (kind: CheckKind, id: number) => void = () => {};
   @Local vm: ReportsViewModel = new ReportsViewModel();
 
   private context(): common.UIAbilityContext {

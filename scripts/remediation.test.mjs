@@ -13,3 +13,8 @@ test('shared diagnostic contract contains explicit states and per-position stati
     assert.ok(draft.includes(symbol), symbol);
   }
 });
+
+test('report database remains excluded from backup without changing its path', () => {
+  const backup = JSON.parse(read('entry/src/main/resources/base/profile/backup_config.json'));
+  assert.deepEqual(backup.excludes, ['data/storage/el2/database/']);
+});

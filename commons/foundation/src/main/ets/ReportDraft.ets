@@ -4,6 +4,13 @@ export enum CheckKind {
   Signal = 'signal'
 }
 
+export function parseCheckKind(value: string): CheckKind | undefined {
+  if (value === CheckKind.Bluetooth || value === CheckKind.Printer || value === CheckKind.Signal) {
+    return value as CheckKind;
+  }
+  return undefined;
+}
+
 export enum CheckState {
   NotRun = 'notRun',
   Passed = 'passed',
@@ -45,7 +52,7 @@ export interface CheckMetrics {
 }
 
 export interface ReportDraft {
-  kind: string;
+  kind: CheckKind;
   createdAt: number;
   summary: string;
   note?: string;

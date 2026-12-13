@@ -2,13 +2,13 @@ import { describe, it, expect } from '@ohos/hypium';
 import { reportPreview } from '../main/ets/Report';
 import { validateReportVersion } from '../main/ets/ReportStore';
 import { encodeMetrics, decodeMetrics, delta } from "../main/ets/Metrics";
-import { ReportDraft, CheckMetrics, CheckState } from 'foundation';
+import { ReportDraft, CheckKind, CheckMetrics, CheckState } from 'foundation';
 
 export default function reportsTest() {
   describe('Reports', () => {
     it('sharesOnlyReviewedSummary', 0, () => {
       const draft: ReportDraft = {
-        kind: 'signal', createdAt: 1234, summary: 'A -45 / B -60', note: 'private', sourceId: 987
+        kind: CheckKind.Signal, createdAt: 1234, summary: 'A -45 / B -60', note: 'private', sourceId: 987
       };
       expect(reportPreview(draft)).assertEqual('A -45 / B -60');
     });

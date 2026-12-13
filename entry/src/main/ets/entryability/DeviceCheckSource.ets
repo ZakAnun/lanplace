@@ -43,7 +43,7 @@ export class DeviceCheckSource implements CheckSource {
     }
   }
 
-  async prepare(kind: string): Promise<CheckState> {
+  async prepare(kind: CheckKind): Promise<CheckState> {
     try {
       if (kind === CheckKind.Printer) {
         return WifiNetworkHelper.isWifiLinked() ? CheckState.Passed : CheckState.Disabled;
@@ -61,7 +61,7 @@ export class DeviceCheckSource implements CheckSource {
     }
   }
 
-  start(kind: string, devices: (list: ScannedDevice[]) => void, ipp: (count: number) => void,
+  start(kind: CheckKind, devices: (list: ScannedDevice[]) => void, ipp: (count: number) => void,
     sample: (id: string, rssi: number) => void, failed: () => void,
     progress?: (pending: number, failed: number) => void, printers?: (rows: PrinterResult[]) => void): boolean {
     const owner = this.owner;
