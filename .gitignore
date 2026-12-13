@@ -4,7 +4,6 @@
 /docs/legal/*
 !/docs/legal/privacy-en.html
 !/docs/legal/privacy-zh.html
-!/docs/legal/privacy-policy-mvp-zh.md
 /.superpowers/
 
 /node_modules
